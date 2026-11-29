@@ -266,15 +266,15 @@
       color: var(--defect-text);
     }
 
-    /* Индикатор загрузки / спиннер */
+    /* Индикатор загрузки / спиннер (поверх всех окон, включая модальные) */
     .loading-overlay {
       display: none;
       position: fixed;
       top: 0; left: 0; right: 0; bottom: 0;
-      background: rgba(255, 255, 255, 0.78);
+      background: rgba(255, 255, 255, 0.85);
       backdrop-filter: blur(3px);
       -webkit-backdrop-filter: blur(3px);
-      z-index: 999;
+      z-index: 9999;
       align-items: center;
       justify-content: center;
     }
@@ -501,7 +501,7 @@
       <div class="admin-card">
         <div class="admin-card-title">📅 Создать новый месяц</div>
         <input type="text" id="newMonthInput" placeholder="Например: январь 27">
-        <button class="btn-small" onclick="adminCreateMonth()">➕ Создать чистый лист</button>
+        <button class="btn-small" onclick="adminCreateMonth(this)">➕ Создать чистый лист</button>
       </div>
 
       <!-- 2. Видимость месяцев в Telegram -->
@@ -522,7 +522,7 @@
           <option value="installer">👤 Новый установщик (своя колонка в таблице)</option>
           <option value="warehouse">🏢 Сотрудник склада (общая колонка «Склад»)</option>
         </select>
-        <button class="btn-small" onclick="adminAddUser()">➕ Добавить доступ</button>
+        <button class="btn-small" onclick="adminAddUser(this)">➕ Добавить доступ</button>
       </div>
 
       <!-- 4. Отправка отчёта на почту -->
@@ -537,7 +537,7 @@
             <input type="checkbox" id="formatPdf"> Добавить PDF (.pdf)
           </label>
         </div>
-        <button class="btn-small" onclick="adminSendEmail()">📤 Отправить отчёт</button>
+        <button class="btn-small" onclick="adminSendEmail(this)">📤 Отправить отчёт</button>
       </div>
     </div>
   </div>
@@ -673,6 +673,7 @@
 
     // Инициализация при запуске
     async function initApp() {
+      showLoader("Загрузка остатков из таблицы...");
       try {
         const res = await apiRequest({ action: "get_init", userId: currentUserId });
         serverInitData = res;
@@ -729,6 +730,8 @@
 
       } catch (e) {
         showStatus("⚠️ Не удалось загрузить остатки из сети: " + e.message, "error");
+      } finally {
+        hideLoader();
       }
     }
 
@@ -836,8 +839,24 @@
     }
 
     // Панель администратора
-    function openAdminModal() {
+    async function openAdminModal() {
       document.getElementById("adminModal").style.display = "block";
+      if (!serverInitData || !serverInitData.allMonths || serverInitData.allMonths.length === 0) {
+        showLoader("Загрузка списка месяцев...");
+        try {
+          const res = await apiRequest({ action: "get_init", userId: currentUserId });
+          if (res.status === "success") {
+            serverInitData = res;
+            renderMonthsVisibility(res.allMonths, res.hiddenMonths);
+          }
+        } catch (e) {
+          console.error("Ошибка загрузки настроек:", e);
+        } finally {
+          hideLoader();
+        }
+      } else {
+        renderMonthsVisibility(serverInitData.allMonths, serverInitData.hiddenMonths);
+      }
     }
     function closeAdminModal() {
       document.getElementById("adminModal").style.display = "none";
@@ -853,8 +872,8 @@
         const row = document.createElement("div");
         row.className = "month-visibility-row";
         row.innerHTML = `
-          <span>${m}</span>
-          <button class="btn-toggle-month ${isHidden ? 'hidden' : 'visible'}" onclick="toggleMonthVisibility('${m}', ${!isHidden})">
+          <span style="font-weight: 600;">${m}</span>
+          <button class="btn-toggle-month ${isHidden ? 'hidden' : 'visible'}" onclick="toggleMonthVisibility('${m}', ${!isHidden}, this)">
             ${isHidden ? '🙈 Скрыт (показать)' : '👁 Виден (скрыть)'}
           </button>
         `;
@@ -862,8 +881,13 @@
       });
     }
 
-    async function toggleMonthVisibility(monthName, hide) {
-      showLoader(hide ? `Скрытие ${monthName}...` : `Включение ${monthName}...`);
+    async function toggleMonthVisibility(monthName, hide, btn) {
+      const origText = btn ? btn.innerText : "";
+      if (btn) {
+        btn.disabled = true;
+        btn.innerText = "⏳ Обновление...";
+      }
+      showLoader(hide ? `Скрытие месяца ${monthName}...` : `Включение месяца ${monthName}...`);
       try {
         const res = await apiRequest({
           action: "toggle_month_visibility",
@@ -875,80 +899,127 @@
           populateMonths(res.months, document.getElementById("monthSelect").value);
           if (serverInitData) {
             serverInitData.hiddenMonths = res.hiddenMonths;
+            serverInitData.months = res.months;
             renderMonthsVisibility(serverInitData.allMonths, res.hiddenMonths);
+          }
+        } else {
+          alert("Ошибка: " + res.message);
+          if (btn) {
+            btn.disabled = false;
+            btn.innerText = origText;
           }
         }
       } catch (e) {
-        alert("Ошибка: " + e.message);
+        alert("Ошибка сети: " + e.message);
+        if (btn) {
+          btn.disabled = false;
+          btn.innerText = origText;
+        }
       } finally {
         hideLoader();
       }
     }
 
-    async function adminCreateMonth() {
+    async function adminCreateMonth(btn) {
       const name = document.getElementById("newMonthInput").value.trim();
       if (!name) return alert("Введите название месяца!");
 
+      if (btn) {
+        btn.disabled = true;
+        btn.innerText = "⏳ Создание...";
+      }
       showLoader("Создание чистого листа месяца...");
-      const res = await apiRequest({
-        action: "create_month",
-        userId: currentUserId,
-        monthName: name
-      });
-      hideLoader();
-
-      if (res.status === "success") {
-        alert(res.message);
-        document.getElementById("newMonthInput").value = "";
-        populateMonths(res.months, name);
-        onMonthOrWorkerChange();
-        closeAdminModal();
-      } else {
-        alert("Ошибка: " + res.message);
+      try {
+        const res = await apiRequest({
+          action: "create_month",
+          userId: currentUserId,
+          monthName: name
+        });
+        if (res.status === "success") {
+          alert(res.message);
+          document.getElementById("newMonthInput").value = "";
+          populateMonths(res.months, name);
+          onMonthOrWorkerChange();
+          closeAdminModal();
+        } else {
+          alert("Ошибка: " + res.message);
+        }
+      } catch (e) {
+        alert("Ошибка: " + e.message);
+      } finally {
+        hideLoader();
+        if (btn) {
+          btn.disabled = false;
+          btn.innerText = "➕ Создать чистый лист";
+        }
       }
     }
 
-    async function adminAddUser() {
+    async function adminAddUser(btn) {
       const id = document.getElementById("newUserId").value.trim();
       const name = document.getElementById("newUserName").value.trim();
       const userType = document.getElementById("newUserType").value;
 
       if (!id || !name) return alert("Заполните ID и имя сотрудника!");
 
+      if (btn) {
+        btn.disabled = true;
+        btn.innerText = "⏳ Добавление...";
+      }
       showLoader("Добавление доступа сотруднику...");
-      const res = await apiRequest({
-        action: "add_user",
-        userId: currentUserId,
-        newUserId: id,
-        newName: name,
-        userType: userType
-      });
-      hideLoader();
-
-      alert(res.message);
-      if (res.status === "success") {
-        document.getElementById("newUserId").value = "";
-        document.getElementById("newUserName").value = "";
-        initApp();
+      try {
+        const res = await apiRequest({
+          action: "add_user",
+          userId: currentUserId,
+          newUserId: id,
+          newName: name,
+          userType: userType
+        });
+        alert(res.message);
+        if (res.status === "success") {
+          document.getElementById("newUserId").value = "";
+          document.getElementById("newUserName").value = "";
+          initApp();
+        }
+      } catch (e) {
+        alert("Ошибка: " + e.message);
+      } finally {
+        hideLoader();
+        if (btn) {
+          btn.disabled = false;
+          btn.innerText = "➕ Добавить доступ";
+        }
       }
     }
 
-    async function adminSendEmail() {
+    async function adminSendEmail(btn) {
       const email = document.getElementById("emailInput").value.trim();
       const includePdf = document.getElementById("formatPdf").checked;
 
       if (!email) return alert("Укажите email!");
 
+      if (btn) {
+        btn.disabled = true;
+        btn.innerText = "⏳ Отправка...";
+      }
       showLoader(`Формирование отчёта (${includePdf ? 'Excel + PDF' : 'Excel'})...`);
-      const res = await apiRequest({
-        action: "send_email",
-        userId: currentUserId,
-        email: email,
-        includePdf: includePdf
-      });
-      hideLoader();
-
-      alert(res.message);
+      try {
+        const res = await apiRequest({
+          action: "send_email",
+          userId: currentUserId,
+          email: email,
+          includePdf: includePdf
+        });
+        alert(res.message);
+      } catch (e) {
+        alert("Ошибка: " + e.message);
+      } finally {
+        hideLoader();
+        if (btn) {
+          btn.disabled = false;
+          btn.innerText = "📤 Отправить отчёт";
+        }
+      }
     }
 
     // Запуск приложения
