@@ -1,0 +1,5 @@
+# Игнорировать все служебные файлы — на GitHub летят ТОЛЬКО index.html и README.md
+*
+!index.html
+!README.md
+!.gitignore
