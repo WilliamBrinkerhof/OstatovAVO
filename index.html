@@ -7,18 +7,26 @@
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     :root {
-      --bg: var(--tg-theme-bg-color, #f4f5f7);
+      --bg: var(--tg-theme-bg-color, #f4f6f8);
       --card-bg: var(--tg-theme-secondary-bg-color, #ffffff);
       --text: var(--tg-theme-text-color, #1a1a1a);
       --hint: var(--tg-theme-hint-color, #8e8e93);
       --button: var(--tg-theme-button-color, #2481cc);
       --button-text: var(--tg-theme-button-text-color, #ffffff);
-      --defect-bg: #fff1f0;
+      
+      /* Цвета рамок и блоков */
+      --main-border: #52c41a;
+      --main-bg: #f6ffed;
+      --main-title: #237804;
+
       --defect-border: #ff4d4f;
-      --defect-text: #cf1322;
-      --dismantle-bg: #fffbe6;
+      --defect-bg: #fff1f0;
+      --defect-title: #cf1322;
+
       --dismantle-border: #faad14;
-      --dismantle-text: #d46b08;
+      --dismantle-bg: #fffbe6;
+      --dismantle-title: #d46b08;
+
       --success-bg: #f6ffed;
       --success-border: #52c41a;
       --success-text: #389e0d;
@@ -34,40 +42,38 @@
       -webkit-font-smoothing: antialiased;
     }
 
-    .header-box {
+    /* Верхняя панель пользователя */
+    .top-bar-box {
       background: var(--card-bg);
       border-radius: 12px;
-      padding: 14px;
+      padding: 12px 14px;
       margin-bottom: 12px;
-      box-shadow: 0 1px 4px rgba(0,0,0,0.06);
-    }
-
-    .top-bar {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 12px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.06);
     }
 
     .user-info {
-      font-size: 14px;
+      font-size: 15px;
       font-weight: 700;
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 8px;
     }
 
     .badge-role {
       font-size: 11px;
       background: #e6f7ff;
       color: #1890ff;
-      padding: 2px 8px;
-      border-radius: 10px;
+      padding: 3px 8px;
+      border-radius: 12px;
       font-weight: 600;
+      border: 1px solid #91d5ff;
     }
 
     .btn-gear {
-      background: #f0f0f0;
+      background: #f5f5f5;
       border: 1px solid #d9d9d9;
       border-radius: 8px;
       padding: 6px 12px;
@@ -76,75 +82,102 @@
       cursor: pointer;
       display: flex;
       align-items: center;
-      gap: 4px;
+      gap: 5px;
     }
 
-    .selectors-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
-    .selectors-grid.single {
-      grid-template-columns: 1fr;
-    }
-
-    label {
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--hint);
-      text-transform: uppercase;
-      display: block;
-      margin-bottom: 4px;
-    }
-
-    select, input[type="text"], input[type="email"] {
-      width: 100%;
-      padding: 10px;
-      font-size: 15px;
-      font-weight: 600;
-      border-radius: 8px;
-      border: 1px solid #d9d9d9;
-      background: var(--card-bg);
-      color: var(--text);
-      outline: none;
-    }
-
-    .section-card {
+    /* Блок селекторов */
+    .selectors-card {
       background: var(--card-bg);
       border-radius: 12px;
       padding: 14px;
       margin-bottom: 14px;
       box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      border: 1px solid #ebebeb;
+    }
+    .selectors-card.single {
+      grid-template-columns: 1fr;
+    }
+
+    .selector-item {
+      display: flex;
+      flex-direction: column;
+    }
+
+    label {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--hint);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 6px;
+    }
+
+    select, input[type="text"], input[type="email"] {
+      width: 100%;
+      padding: 10px 12px;
+      font-size: 15px;
+      font-weight: 600;
+      border-radius: 8px;
+      border: 1.5px solid #d9d9d9;
+      background: var(--card-bg);
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    select:focus, input:focus {
+      border-color: var(--button);
+    }
+
+    /* Карточки групп оборудования */
+    .section-card {
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 14px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+      transition: all 0.2s;
     }
 
     .section-title {
       font-size: 15px;
-      font-weight: 700;
+      font-weight: 800;
       margin-bottom: 10px;
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 8px;
+      padding-bottom: 8px;
+      border-bottom: 1px dashed rgba(0,0,0,0.1);
     }
 
-    /* Секции */
+    /* 1. КОМПЛЕКТЫ — Изумрудно-зелёный */
+    .main-section {
+      background: var(--main-bg);
+      border: 2px solid var(--main-border);
+    }
+    .main-section .section-title { color: var(--main-title); }
+
+    /* 2. БРАК — Красный */
     .defect-section {
       background: var(--defect-bg);
       border: 2px solid var(--defect-border);
     }
-    .defect-section .section-title { color: var(--defect-text); }
+    .defect-section .section-title { color: var(--defect-title); }
 
+    /* 3. ДЕМОНТАЖ — Янтарно-оранжевый */
     .dismantle-section {
       background: var(--dismantle-bg);
-      border-left: 4px solid var(--dismantle-border);
+      border: 2px solid var(--dismantle-border);
     }
-    .dismantle-section .section-title { color: var(--dismantle-text); }
+    .dismantle-section .section-title { color: var(--dismantle-title); }
 
     .item-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 8px 0;
-      border-bottom: 1px solid rgba(0,0,0,0.06);
+      padding: 9px 0;
+      border-bottom: 1px solid rgba(0,0,0,0.05);
     }
     .item-row:last-child { border-bottom: none; }
 
@@ -167,7 +200,7 @@
       height: 34px;
       border-radius: 8px;
       border: 1px solid #d9d9d9;
-      background: var(--card-bg);
+      background: #ffffff;
       color: var(--text);
       font-size: 18px;
       font-weight: bold;
@@ -177,6 +210,7 @@
       cursor: pointer;
       user-select: none;
       touch-action: manipulation;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.05);
     }
     .btn-step:active { background: #e8e8e8; }
 
@@ -185,10 +219,10 @@
       height: 34px;
       text-align: center;
       font-size: 15px;
-      font-weight: 600;
+      font-weight: 700;
       border: 1px solid #d9d9d9;
       border-radius: 8px;
-      background: var(--card-bg);
+      background: #ffffff;
       color: var(--text);
       outline: none;
     }
@@ -201,18 +235,19 @@
       font-size: 16px;
       font-weight: 700;
       border: none;
-      border-radius: 10px;
+      border-radius: 12px;
       cursor: pointer;
       margin-top: 10px;
       margin-bottom: 25px;
-      box-shadow: 0 2px 6px rgba(0,0,0,0.12);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+      transition: opacity 0.2s;
     }
     .submit-btn:disabled { opacity: 0.6; cursor: not-allowed; }
 
     .status-banner {
       display: none;
       padding: 12px;
-      border-radius: 8px;
+      border-radius: 10px;
       margin-bottom: 12px;
       font-size: 14px;
       font-weight: 600;
@@ -229,6 +264,48 @@
       background: var(--defect-bg);
       border: 1px solid var(--defect-border);
       color: var(--defect-text);
+    }
+
+    /* Индикатор загрузки / спиннер */
+    .loading-overlay {
+      display: none;
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(255, 255, 255, 0.78);
+      backdrop-filter: blur(3px);
+      -webkit-backdrop-filter: blur(3px);
+      z-index: 999;
+      align-items: center;
+      justify-content: center;
+    }
+    .spinner-box {
+      background: var(--card-bg);
+      padding: 22px 30px;
+      border-radius: 16px;
+      box-shadow: 0 8px 26px rgba(0,0,0,0.15);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      border: 1px solid #ebebeb;
+      text-align: center;
+    }
+    .spinner-circle {
+      width: 40px;
+      height: 40px;
+      border: 4px solid #f0f0f0;
+      border-top: 4px solid var(--button);
+      border-radius: 50%;
+      animation: spin 0.75s linear infinite;
+    }
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+    .spinner-text {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
     }
 
     /* Экран блокировки */
@@ -267,11 +344,11 @@
     }
     .modal-content {
       background: var(--card-bg);
-      border-radius: 14px;
+      border-radius: 16px;
       padding: 18px;
       max-width: 480px;
       margin: 20px auto;
-      box-shadow: 0 4px 16px rgba(0,0,0,0.15);
+      box-shadow: 0 6px 20px rgba(0,0,0,0.2);
     }
     .modal-header {
       display: flex;
@@ -292,29 +369,65 @@
     .admin-card {
       background: #fafafa;
       border: 1px solid #e8e8e8;
-      border-radius: 10px;
-      padding: 12px;
+      border-radius: 12px;
+      padding: 14px;
       margin-bottom: 14px;
     }
-    .admin-card-title { font-size: 14px; font-weight: 700; margin-bottom: 8px; color: #333; }
+    .admin-card-title { font-size: 14px; font-weight: 700; margin-bottom: 10px; color: #333; }
     .btn-small {
       width: 100%;
-      padding: 10px;
+      padding: 11px;
       background: var(--button);
       color: #fff;
-      font-weight: 600;
+      font-weight: 700;
       border: none;
       border-radius: 8px;
       cursor: pointer;
-      margin-top: 8px;
+      margin-top: 10px;
+    }
+
+    /* Элементы управления видимостью месяцев */
+    .month-visibility-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 6px 0;
+      border-bottom: 1px solid #eee;
+      font-size: 14px;
+    }
+    .btn-toggle-month {
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      border: 1px solid #ccc;
+      cursor: pointer;
+    }
+    .btn-toggle-month.hidden {
+      background: #fff1f0;
+      color: #cf1322;
+      border-color: #ffa39e;
+    }
+    .btn-toggle-month.visible {
+      background: #f6ffed;
+      color: #389e0d;
+      border-color: #b7eb8f;
     }
   </style>
 </head>
 <body>
 
-  <!-- Уведомления и статус (всегда виден вверху) -->
+  <!-- Кругляшок-индикатор загрузки (показывается при смене месяца) -->
+  <div id="loadingOverlay" class="loading-overlay">
+    <div class="spinner-box">
+      <div class="spinner-circle"></div>
+      <div class="spinner-text" id="spinnerText">Синхронизация с таблицей...</div>
+    </div>
+  </div>
+
+  <!-- Уведомления и статус -->
   <div id="statusBanner" class="status-banner" style="display: block; background: #e6f7ff; border: 1px solid #91d5ff; color: #0050b3;">
-    ⏳ Загрузка формы и остатков из таблицы...
+    ⏳ Подключение к таблице...
   </div>
 
   <!-- Экран блокировки (для неавторизованных) -->
@@ -329,54 +442,49 @@
     </a>
   </div>
 
-  <!-- Основной экран приложения (виден сразу, чтобы не было белого экрана) -->
+  <!-- Основной экран приложения -->
   <div id="mainApp">
-    <div class="header-box">
-      <div class="top-bar">
-        <div class="user-info">
-          <span id="userName">Alex</span>
-          <span id="userRoleBadge" class="badge-role">Администратор</span>
-        </div>
-        <button id="adminGearBtn" class="btn-gear" onclick="openAdminModal()">
-          ⚙️ Настройки
-        </button>
+    
+    <!-- Верхняя плашка пользователя -->
+    <div class="top-bar-box">
+      <div class="user-info">
+        <span id="userName">Alex</span>
+        <span id="userRoleBadge" class="badge-role">Администратор</span>
       </div>
+      <button id="adminGearBtn" class="btn-gear" onclick="openAdminModal()">
+        ⚙️ Настройки
+      </button>
+    </div>
 
-      <div id="selectorsBox" class="selectors-grid">
-        <!-- Выбор месяца -->
-        <div>
-          <label for="monthSelect">Месяц</label>
-          <select id="monthSelect" onchange="onMonthOrWorkerChange()">
-            <option value="Ноябрь">Ноябрь</option>
-            <option value="Декабрь">Декабрь</option>
-            <option value="Январь 27">Январь 27</option>
-          </select>
-        </div>
-        <!-- Выбор сотрудника (для Admin) -->
-        <div id="workerSelectWrapper">
-          <label for="workerSelect">Сотрудник</label>
-          <select id="workerSelect" onchange="onMonthOrWorkerChange()">
-            <option value="Вадим">Вадим</option>
-            <option value="Саша">Саша</option>
-            <option value="Склад">Склад</option>
-          </select>
-        </div>
+    <!-- Селекторы месяца и сотрудника -->
+    <div id="selectorsBox" class="selectors-card">
+      <div class="selector-item">
+        <label for="monthSelect">📅 Месяц</label>
+        <select id="monthSelect" onchange="onMonthOrWorkerChange()"></select>
+      </div>
+      <div class="selector-item" id="workerSelectWrapper">
+        <label for="workerSelect">👤 Сотрудник</label>
+        <select id="workerSelect" onchange="onMonthOrWorkerChange()">
+          <option value="Вадим">Вадим</option>
+          <option value="Саша">Саша</option>
+          <option value="Склад">Склад</option>
+        </select>
       </div>
     </div>
 
-    <!-- Блок 1. Комплекты (исправное оборудование) -->
-    <div class="section-card">
+    <!-- Блок 1. Комплекты (исправное оборудование) — Выделен зелёным -->
+    <div class="section-card main-section">
       <div class="section-title">📦 Комплекты (исправное оборудование)</div>
       <div id="mainItems"></div>
     </div>
 
-    <!-- Блок 2. БРАК -->
+    <!-- Блок 2. БРАК — Выделен красным -->
     <div class="section-card defect-section">
       <div class="section-title">⚠️ БРАК (ВНИМАНИЕ)</div>
       <div id="defectItems"></div>
     </div>
 
-    <!-- Блок 3. Демонтаж -->
+    <!-- Блок 3. Демонтаж — Выделен янтарным -->
     <div class="section-card dismantle-section">
       <div class="section-title">🔧 Демонтаж</div>
       <div id="dismantleItems"></div>
@@ -396,31 +504,44 @@
       <!-- 1. Создание нового месяца -->
       <div class="admin-card">
         <div class="admin-card-title">📅 Создать новый месяц</div>
-        <input type="text" id="newMonthInput" placeholder="Например: декабрь 26">
+        <input type="text" id="newMonthInput" placeholder="Например: январь 27">
         <button class="btn-small" onclick="adminCreateMonth()">➕ Создать чистый лист</button>
       </div>
 
-      <!-- 2. Добавление пользователя -->
+      <!-- 2. Видимость месяцев в Telegram -->
+      <div class="admin-card">
+        <div class="admin-card-title">📁 Видимость месяцев в Telegram</div>
+        <div id="monthsVisibilityList" style="max-height: 150px; overflow-y: auto;">
+          <!-- Заполняется динамически -->
+        </div>
+      </div>
+
+      <!-- 3. Добавление пользователя -->
       <div class="admin-card">
         <div class="admin-card-title">👥 Добавить пользователя</div>
-        <input type="text" id="newUserId" placeholder="Telegram ID (например: 123456789)" style="margin-bottom: 6px;">
-        <input type="text" id="newUserName" placeholder="Имя сотрудника" style="margin-bottom: 6px;">
-        <select id="newUserRole" style="margin-bottom: 6px;">
-          <option value="Вадим">Колонка «Вадим»</option>
-          <option value="Саша">Колонка «Саша»</option>
-          <option value="Склад">Колонка «Склад»</option>
+        <input type="text" id="newUserId" placeholder="Telegram ID (например: 123456789)" style="margin-bottom: 8px;">
+        <input type="text" id="newUserName" placeholder="Имя сотрудника (Вася, Петя...)" style="margin-bottom: 8px;">
+        <label style="margin-bottom: 4px;">Тип доступа:</label>
+        <select id="newUserType" style="margin-bottom: 8px;">
+          <option value="installer">👤 Новый установщик (своя колонка в таблице)</option>
+          <option value="warehouse">🏢 Сотрудник склада (общая колонка «Склад»)</option>
         </select>
         <button class="btn-small" onclick="adminAddUser()">➕ Добавить доступ</button>
       </div>
 
-      <!-- 3. Отправка отчёта на почту -->
+      <!-- 4. Отправка отчёта на почту -->
       <div class="admin-card">
         <div class="admin-card-title">📧 Отправить отчёт на почту</div>
-        <input type="email" id="emailInput" placeholder="Ваш email для отчёта" value="8797alex@gmail.com" style="margin-bottom: 6px;">
-        <label style="display: flex; align-items: center; gap: 6px; font-weight: normal; margin-top: 4px; text-transform: none;">
-          <input type="checkbox" id="formatExcel" checked disabled> Формат Excel (.xlsx)
-        </label>
-        <button class="btn-small" onclick="adminSendEmail()">📤 Отправить книгу на почту</button>
+        <input type="email" id="emailInput" placeholder="Ваш email для отчёта" value="8797alex@gmail.com" style="margin-bottom: 8px;">
+        <div style="display: flex; flex-direction: column; gap: 6px; margin-top: 4px;">
+          <label style="display: flex; align-items: center; gap: 6px; font-weight: normal; text-transform: none;">
+            <input type="checkbox" id="formatExcel" checked disabled> Формат Excel (.xlsx)
+          </label>
+          <label style="display: flex; align-items: center; gap: 6px; font-weight: 600; text-transform: none; color: #1890ff;">
+            <input type="checkbox" id="formatPdf"> Добавить PDF (.pdf)
+          </label>
+        </div>
+        <button class="btn-small" onclick="adminSendEmail()">📤 Отправить отчёт</button>
       </div>
     </div>
   </div>
@@ -434,11 +555,11 @@
 
     const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyHcNfEEbb7_BJUHm1W74b1h64DZFwOQ5Z9-3HEPFDw-tS2amAnGZtSeK91mKXe9Bf4/exec";
 
-    // Определение Telegram ID (в среде Telegram берётся автоматически, при тесте в браузере — ID Алекса)
     let currentUserId = tg?.initDataUnsafe?.user?.id || 7538863876;
     let currentUser = null;
+    let serverInitData = null;
 
-    // Структура оборудования (без строки "Комплекты" как позиции ввода!)
+    // Структура оборудования
     const STRUCTURE = {
       main: [
         "Флит телематик ст+ 24в Зеленый",
@@ -503,6 +624,17 @@
     renderSection(STRUCTURE.defect, "defectItems", "defect");
     renderSection(STRUCTURE.dismantle, "dismantleItems", "dismantle");
 
+    function showLoader(text) {
+      const overlay = document.getElementById("loadingOverlay");
+      const spinnerText = document.getElementById("spinnerText");
+      spinnerText.innerText = text || "Синхронизация...";
+      overlay.style.display = "flex";
+    }
+
+    function hideLoader() {
+      document.getElementById("loadingOverlay").style.display = "none";
+    }
+
     function showStatus(text, type) {
       const banner = document.getElementById("statusBanner");
       banner.className = `status-banner ${type}`;
@@ -526,6 +658,7 @@
     async function initApp() {
       try {
         const res = await apiRequest({ action: "get_init", userId: currentUserId });
+        serverInitData = res;
 
         if (res.status === "forbidden") {
           document.getElementById("accessDeniedScreen").style.display = "block";
@@ -541,31 +674,44 @@
 
         document.getElementById("userName").innerText = currentUser.name;
 
-        // Настройка прав и селекторов
+        // Настройка селектора сотрудников
+        const workerSelect = document.getElementById("workerSelect");
+        if (res.availableCols && res.availableCols.length > 0) {
+          workerSelect.innerHTML = "";
+          res.availableCols.forEach(col => {
+            const opt = document.createElement("option");
+            opt.value = col;
+            opt.innerText = col;
+            if (col === res.selectedWorker) opt.selected = true;
+            workerSelect.appendChild(opt);
+          });
+        }
+
         if (currentUser.role === "admin") {
           document.getElementById("userRoleBadge").innerText = "Администратор";
           document.getElementById("adminGearBtn").style.display = "flex";
-          document.getElementById("workerSelectWrapper").style.display = "block";
-          document.getElementById("selectorsBox").className = "selectors-grid";
+          document.getElementById("workerSelectWrapper").style.display = "flex";
+          document.getElementById("selectorsBox").className = "selectors-card";
+          renderMonthsVisibility(res.allMonths, res.hiddenMonths);
         } else {
           document.getElementById("userRoleBadge").innerText = `Колонка: ${currentUser.colName}`;
           document.getElementById("adminGearBtn").style.display = "none";
           document.getElementById("workerSelectWrapper").style.display = "none";
-          document.getElementById("selectorsBox").className = "selectors-grid single";
+          document.getElementById("selectorsBox").className = "selectors-card single";
         }
 
-        // Заполнение списка месяцев
+        // Заполнение списка месяцев с автовыбором текущего
         if (res.months && res.months.length > 0) {
           populateMonths(res.months, res.currentMonth);
         }
 
-        // Заполнение полей текущими сохранёнными данными
+        // Заполнение полей
         if (res.data) {
           populateData(res.data);
         }
 
       } catch (e) {
-        showStatus("⚠️ Не удалось автоматически загрузить остатки из сети: " + e.message, "error");
+        showStatus("⚠️ Не удалось загрузить остатки из сети: " + e.message, "error");
       }
     }
 
@@ -594,11 +740,15 @@
       });
     }
 
+    // Смена месяца или сотрудника со спиннером-кругляшком
     async function onMonthOrWorkerChange() {
       const month = document.getElementById("monthSelect").value;
       const requestedCol = (currentUser.role === "admin") 
         ? document.getElementById("workerSelect").value 
         : currentUser.colName;
+
+      // Показываем кругляшок загрузки
+      showLoader(`⏳ Загрузка остатков (${month} / ${requestedCol})...`);
 
       try {
         const res = await apiRequest({
@@ -612,6 +762,8 @@
         }
       } catch (e) {
         showStatus("Ошибка подгрузки данных: " + e.message, "error");
+      } finally {
+        hideLoader();
       }
     }
 
@@ -636,6 +788,7 @@
       const btn = document.getElementById("submitBtn");
       btn.disabled = true;
       btn.innerText = "Сохранение...";
+      showLoader(`💾 Запись остатков в ${month}...`);
 
       try {
         const res = await apiRequest({
@@ -659,6 +812,7 @@
         alert("Данные отправлены! Проверьте таблицу.");
         if (tg) tg.close();
       } finally {
+        hideLoader();
         btn.disabled = false;
         btn.innerText = "💾 Сохранить остатки";
       }
@@ -672,15 +826,59 @@
       document.getElementById("adminModal").style.display = "none";
     }
 
+    function renderMonthsVisibility(allMonths, hiddenMonths) {
+      const list = document.getElementById("monthsVisibilityList");
+      if (!list || !allMonths) return;
+      list.innerHTML = "";
+
+      allMonths.forEach(m => {
+        const isHidden = hiddenMonths && hiddenMonths.includes(m);
+        const row = document.createElement("div");
+        row.className = "month-visibility-row";
+        row.innerHTML = `
+          <span>${m}</span>
+          <button class="btn-toggle-month ${isHidden ? 'hidden' : 'visible'}" onclick="toggleMonthVisibility('${m}', ${!isHidden})">
+            ${isHidden ? '🙈 Скрыт (показать)' : '👁 Виден (скрыть)'}
+          </button>
+        `;
+        list.appendChild(row);
+      });
+    }
+
+    async function toggleMonthVisibility(monthName, hide) {
+      showLoader(hide ? `Скрытие ${monthName}...` : `Включение ${monthName}...`);
+      try {
+        const res = await apiRequest({
+          action: "toggle_month_visibility",
+          userId: currentUserId,
+          monthName: monthName,
+          hide: hide
+        });
+        if (res.status === "success") {
+          populateMonths(res.months, document.getElementById("monthSelect").value);
+          if (serverInitData) {
+            serverInitData.hiddenMonths = res.hiddenMonths;
+            renderMonthsVisibility(serverInitData.allMonths, res.hiddenMonths);
+          }
+        }
+      } catch (e) {
+        alert("Ошибка: " + e.message);
+      } finally {
+        hideLoader();
+      }
+    }
+
     async function adminCreateMonth() {
       const name = document.getElementById("newMonthInput").value.trim();
       if (!name) return alert("Введите название месяца!");
 
+      showLoader("Создание чистого листа месяца...");
       const res = await apiRequest({
         action: "create_month",
         userId: currentUserId,
         monthName: name
       });
+      hideLoader();
 
       if (res.status === "success") {
         alert(res.message);
@@ -696,41 +894,47 @@
     async function adminAddUser() {
       const id = document.getElementById("newUserId").value.trim();
       const name = document.getElementById("newUserName").value.trim();
-      const role = document.getElementById("newUserRole").value;
+      const userType = document.getElementById("newUserType").value;
 
-      if (!id || !name) return alert("Заполните ID и имя!");
+      if (!id || !name) return alert("Заполните ID и имя сотрудника!");
 
+      showLoader("Добавление доступа сотруднику...");
       const res = await apiRequest({
         action: "add_user",
         userId: currentUserId,
         newUserId: id,
         newName: name,
-        newRole: role
+        userType: userType
       });
+      hideLoader();
 
       alert(res.message);
       if (res.status === "success") {
         document.getElementById("newUserId").value = "";
         document.getElementById("newUserName").value = "";
+        initApp();
       }
     }
 
     async function adminSendEmail() {
       const email = document.getElementById("emailInput").value.trim();
+      const includePdf = document.getElementById("formatPdf").checked;
+
       if (!email) return alert("Укажите email!");
 
-      alert("Формирование отчёта... Это может занять несколько секунд.");
+      showLoader(`Формирование отчёта (${includePdf ? 'Excel + PDF' : 'Excel'})...`);
       const res = await apiRequest({
         action: "send_email",
         userId: currentUserId,
         email: email,
-        format: "xlsx"
+        includePdf: includePdf
       });
+      hideLoader();
 
       alert(res.message);
     }
 
-    // Старт приложения
+    // Запуск приложения
     initApp();
   </script>
 </body>
