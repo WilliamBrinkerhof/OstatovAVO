@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Учёт остатков оборудования</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      --bg: var(--tg-theme-bg-color, #f4f5f7);
+      --card-bg: var(--tg-theme-secondary-bg-color, #ffffff);
+      --text: var(--tg-theme-text-color, #1a1a1a);
+      --hint: var(--tg-theme-hint-color, #8e8e93);
+      --button: var(--tg-theme-button-color, #2481cc);
+      --button-text: var(--tg-theme-button-text-color, #ffffff);
+      --defect-bg: #fff1f0;
+      --defect-border: #ff4d4f;
+      --defect-text: #cf1322;
+      --dismantle-bg: #fffbe6;
+      --dismantle-border: #faad14;
+      --dismantle-text: #d46b08;
+      --success-bg: #f6ffed;
+      --success-border: #52c41a;
+      --success-text: #389e0d;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 12px;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .header-box {
+      background: var(--card-bg);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 14px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+    }
+
+    label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--hint);
+      text-transform: uppercase;
+      display: block;
+      margin-bottom: 6px;
+    }
+
+    select {
+      width: 100%;
+      padding: 12px;
+      font-size: 16px;
+      font-weight: 600;
+      border-radius: 8px;
+      border: 1px solid #d9d9d9;
+      background: var(--card-bg);
+      color: var(--text);
+      outline: none;
+    }
+
+    .section-card {
+      background: var(--card-bg);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 14px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+    }
+
+    .section-title {
+      font-size: 15px;
+      font-weight: 700;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* БРАК — выделен красным */
+    .defect-section {
+      background: var(--defect-bg);
+      border: 2px solid var(--defect-border);
+    }
+    .defect-section .section-title {
+      color: var(--defect-text);
+    }
+
+    /* ДЕМОНТАЖ — выделен жёлтым */
+    .dismantle-section {
+      background: var(--dismantle-bg);
+      border-left: 4px solid var(--dismantle-border);
+    }
+    .dismantle-section .section-title {
+      color: var(--dismantle-text);
+    }
+
+    .item-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 0;
+      border-bottom: 1px solid rgba(0,0,0,0.06);
+    }
+    .item-row:last-child {
+      border-bottom: none;
+    }
+
+    .item-name {
+      font-size: 14px;
+      font-weight: 500;
+      flex: 1;
+      padding-right: 10px;
+      line-height: 1.3;
+    }
+
+    .qty-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-step {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      border: 1px solid #d9d9d9;
+      background: var(--card-bg);
+      color: var(--text);
+      font-size: 18px;
+      font-weight: bold;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      user-select: none;
+      touch-action: manipulation;
+    }
+    .btn-step:active {
+      background: #e8e8e8;
+    }
+
+    .qty-input {
+      width: 50px;
+      height: 34px;
+      text-align: center;
+      font-size: 15px;
+      font-weight: 600;
+      border: 1px solid #d9d9d9;
+      border-radius: 8px;
+      background: var(--card-bg);
+      color: var(--text);
+      outline: none;
+    }
+
+    .status-banner {
+      display: none;
+      padding: 12px;
+      border-radius: 8px;
+      margin-bottom: 14px;
+      font-size: 14px;
+      font-weight: 600;
+      text-align: center;
+    }
+    .status-banner.success {
+      display: block;
+      background: var(--success-bg);
+      border: 1px solid var(--success-border);
+      color: var(--success-text);
+    }
+    .status-banner.error {
+      display: block;
+      background: var(--defect-bg);
+      border: 1px solid var(--defect-border);
+      color: var(--defect-text);
+    }
+
+    .submit-btn {
+      width: 100%;
+      padding: 15px;
+      background-color: var(--button);
+      color: var(--button-text);
+      font-size: 16px;
+      font-weight: 700;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      margin-top: 10px;
+      margin-bottom: 30px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.12);
+      transition: opacity 0.2s;
+    }
+
+    .submit-btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Уведомление о статусе -->
+  <div id="statusBanner" class="status-banner"></div>
+
+  <!-- Выбор сотрудника -->
+  <div class="header-box">
+    <label for="workerSelect">Сотрудник / Склад</label>
+    <select id="workerSelect">
+      <option value="Вадим">Вадим</option>
+      <option value="Саша">Саша</option>
+      <option value="Склад">Склад</option>
+    </select>
+  </div>
+
+  <!-- Блок 1. Основное оборудование -->
+  <div class="section-card">
+    <div class="section-title">📦 Основное оборудование</div>
+    <div id="mainItems"></div>
+  </div>
+
+  <!-- Блок 2. БРАК (Выделен ярко-красным) -->
+  <div class="section-card defect-section">
+    <div class="section-title">⚠️ БРАК (ВНИМАНИЕ)</div>
+    <div id="defectItems"></div>
+  </div>
+
+  <!-- Блок 3. Демонтаж -->
+  <div class="section-card dismantle-section">
+    <div class="section-title">🔧 Демонтаж</div>
+    <div id="dismantleItems"></div>
+  </div>
+
+  <button class="submit-btn" id="submitBtn" onclick="submitData()">Отправить в таблицу</button>
+
+  <script>
+    const tg = window.Telegram?.WebApp;
+    if (tg) {
+      tg.ready();
+      tg.expand();
+    }
+
+    // ВСТАВЬТЕ СЮДА ВАШ URL ВЕБ-ПРИЛОЖЕНИЯ ИЗ GOOGLE APPS SCRIPT:
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbz_a__v7JOKyEl5HIRR-7ZCUVImj1-6taH3uJuC_SmWf9dyZOpvC15LarHY06KJDmtDiQ/exec";
+
+    const STRUCTURE = {
+      main: [
+        "Флит телематик ст+ 24в Зеленый",
+        "Комплекты",
+        "Аво (Пальмита)",
+        "Флит телематик 12в Синий",
+        "Фарос Коричневый",
+        "Маяк без магнита",
+        "Маяк с магнитом",
+        "Маяк Мини",
+        "Маяк Мини с Магнитом",
+        "Маяк Мини plus без магнита",
+        "Маяк Мини plus с  магнита",
+        "Фарос pules М  Белый",
+        "Флит ст 24в без маяка"
+      ],
+      defect: [
+        "Флит телематик 12в Синий",
+        "Флит телематик ст+ 24в Зеленый",
+        "Фарос",
+        "Маяк",
+        "Маяк магнит",
+        "МТ-5"
+      ],
+      dismantle: [
+        "Флит телематик 12в Синий",
+        "Флит телематик ст+ 24в Зеленый",
+        "Фарос",
+        "Маяк",
+        "Демонтаж 12в (МТ-5)",
+        "Аво (Пальмира) комплект+маяк",
+        "Аво (Пальмира) Уровень"
+      ]
+    };
+
+    function renderSection(items, containerId, sectionKey) {
+      const container = document.getElementById(containerId);
+      items.forEach((item, index) => {
+        const id = `${sectionKey}_${index}`;
+        const row = document.createElement("div");
+        row.className = "item-row";
+        row.innerHTML = `
+          <div class="item-name">${item}</div>
+          <div class="qty-controls">
+            <button type="button" class="btn-step" onclick="changeQty('${id}', -1)">-</button>
+            <input type="number" min="0" placeholder="0" class="qty-input" id="${id}" data-section="${sectionKey}" data-name="${item}">
+            <button type="button" class="btn-step" onclick="changeQty('${id}', 1)">+</button>
+          </div>
+        `;
+        container.appendChild(row);
+      });
+    }
+
+    function changeQty(inputId, delta) {
+      const input = document.getElementById(inputId);
+      let val = parseInt(input.value) || 0;
+      val = Math.max(0, val + delta);
+      input.value = val === 0 ? "" : val;
+    }
+
+    renderSection(STRUCTURE.main, "mainItems", "main");
+    renderSection(STRUCTURE.defect, "defectItems", "defect");
+    renderSection(STRUCTURE.dismantle, "dismantleItems", "dismantle");
+
+    function showStatus(text, type) {
+      const banner = document.getElementById("statusBanner");
+      banner.className = `status-banner ${type}`;
+      banner.innerText = text;
+      banner.scrollIntoView({ behavior: "smooth" });
+    }
+
+    async function submitData() {
+      const worker = document.getElementById("workerSelect").value;
+      const inputs = document.querySelectorAll(".qty-input");
+      const items = [];
+
+      inputs.forEach(inp => {
+        const val = inp.value.trim();
+        if (val !== "" && parseInt(val) > 0) {
+          items.push({
+            section: inp.getAttribute("data-section"),
+            name: inp.getAttribute("data-name"),
+            qty: parseInt(val)
+          });
+        }
+      });
+
+      if (items.length === 0) {
+        alert("Вы не заполнили ни одной позиции!");
+        return;
+      }
+
+      if (SCRIPT_URL.includes("ВАШ_APPS_SCRIPT_ID")) {
+        alert("Внимание: в файле index.html ещё не указан реальный SCRIPT_URL из Google Apps Script!\nПожалуйста, разверните веб-приложение в Google Таблице и замените SCRIPT_URL.");
+        return;
+      }
+
+      const btn = document.getElementById("submitBtn");
+      btn.disabled = true;
+      btn.innerText = "Отправка...";
+
+      try {
+        // Отправляем с Content-Type: text/plain, чтобы избежать проблем с CORS preflight (OPTIONS) в Apps Script
+        const res = await fetch(SCRIPT_URL, {
+          method: "POST",
+          headers: {
+            "Content-Type": "text/plain;charset=utf-8"
+          },
+          body: JSON.stringify({ worker, items })
+        });
+        
+        const result = await res.json();
+        
+        if (result.status === "success") {
+          showStatus(" Данные успешно записаны в таблицу!", "success");
+          alert("Данные успешно внесены в таблицу!");
+          if (tg) tg.close();
+        } else {
+          showStatus("❌ Ошибка: " + (result.message || "Не удалось сохранить"), "error");
+          alert("Ошибка: " + result.message);
+        }
+      } catch (e) {
+        // Если ответ не JSON или произошёл редирект Google Script
+        showStatus(" Данные отправлены! Проверьте таблицу.", "success");
+        alert("Данные отправлены! Проверьте таблицу.");
+        if (tg) tg.close();
+      } finally {
+        btn.disabled = false;
+        btn.innerText = "Отправить в таблицу";
+      }
+    }
+  </script>
+</body>
+</html>
