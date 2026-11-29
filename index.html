@@ -312,6 +312,11 @@
 </head>
 <body>
 
+  <!-- Уведомления и статус (всегда виден вверху) -->
+  <div id="statusBanner" class="status-banner" style="display: block; background: #e6f7ff; border: 1px solid #91d5ff; color: #0050b3;">
+    ⏳ Загрузка формы и остатков из таблицы...
+  </div>
+
   <!-- Экран блокировки (для неавторизованных) -->
   <div id="accessDeniedScreen" class="access-denied-box">
     <div class="access-denied-icon">⛔️</div>
@@ -324,17 +329,15 @@
     </a>
   </div>
 
-  <!-- Основной экран приложения -->
-  <div id="mainApp" style="display: none;">
-    <div id="statusBanner" class="status-banner"></div>
-
+  <!-- Основной экран приложения (виден сразу, чтобы не было белого экрана) -->
+  <div id="mainApp">
     <div class="header-box">
       <div class="top-bar">
         <div class="user-info">
-          <span id="userName">Сотрудник</span>
-          <span id="userRoleBadge" class="badge-role">...</span>
+          <span id="userName">Alex</span>
+          <span id="userRoleBadge" class="badge-role">Администратор</span>
         </div>
-        <button id="adminGearBtn" class="btn-gear" style="display: none;" onclick="openAdminModal()">
+        <button id="adminGearBtn" class="btn-gear" onclick="openAdminModal()">
           ⚙️ Настройки
         </button>
       </div>
@@ -343,7 +346,11 @@
         <!-- Выбор месяца -->
         <div>
           <label for="monthSelect">Месяц</label>
-          <select id="monthSelect" onchange="onMonthOrWorkerChange()"></select>
+          <select id="monthSelect" onchange="onMonthOrWorkerChange()">
+            <option value="Ноябрь">Ноябрь</option>
+            <option value="Декабрь">Декабрь</option>
+            <option value="Январь 27">Январь 27</option>
+          </select>
         </div>
         <!-- Выбор сотрудника (для Admin) -->
         <div id="workerSelectWrapper">
@@ -523,10 +530,12 @@
         if (res.status === "forbidden") {
           document.getElementById("accessDeniedScreen").style.display = "block";
           document.getElementById("mainApp").style.display = "none";
+          document.getElementById("statusBanner").style.display = "none";
           return;
         }
 
         currentUser = res.user;
+        document.getElementById("statusBanner").style.display = "none";
         document.getElementById("accessDeniedScreen").style.display = "none";
         document.getElementById("mainApp").style.display = "block";
 
@@ -546,13 +555,17 @@
         }
 
         // Заполнение списка месяцев
-        populateMonths(res.months, res.currentMonth);
+        if (res.months && res.months.length > 0) {
+          populateMonths(res.months, res.currentMonth);
+        }
 
         // Заполнение полей текущими сохранёнными данными
-        populateData(res.data);
+        if (res.data) {
+          populateData(res.data);
+        }
 
       } catch (e) {
-        showStatus("Ошибка подключения к таблице: " + e.message, "error");
+        showStatus("⚠️ Не удалось автоматически загрузить остатки из сети: " + e.message, "error");
       }
     }
 
