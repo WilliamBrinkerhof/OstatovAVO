@@ -271,27 +271,28 @@
       display: none;
       position: fixed;
       top: 0; left: 0; right: 0; bottom: 0;
-      background: rgba(255, 255, 255, 0.85);
-      backdrop-filter: blur(3px);
-      -webkit-backdrop-filter: blur(3px);
+      background: rgba(255, 255, 255, 0.75);
+      backdrop-filter: blur(2px);
+      -webkit-backdrop-filter: blur(2px);
       z-index: 9999;
       align-items: center;
       justify-content: center;
     }
     .spinner-box {
       background: var(--card-bg);
-      padding: 22px 30px;
-      border-radius: 16px;
-      box-shadow: 0 8px 26px rgba(0,0,0,0.15);
+      padding: 14px 22px;
+      border-radius: 14px;
+      box-shadow: 0 4px 18px rgba(0,0,0,0.12);
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 12px;
-      border: 1px solid #ebebeb;
+      gap: 8px;
+      border: 1px solid #e4e4e4;
       text-align: center;
+      max-width: 250px;
     }
     .braille-spinner {
-      font-size: 42px;
+      font-size: 26px;
       color: var(--button);
       line-height: 1;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, monospace;
@@ -299,8 +300,8 @@
       user-select: none;
     }
     .spinner-text {
-      font-size: 15px;
-      font-weight: 700;
+      font-size: 13px;
+      font-weight: 600;
       color: var(--text);
     }
 
@@ -311,21 +312,52 @@
       border-radius: 14px;
       padding: 24px;
       text-align: center;
-      margin-top: 50px;
+      margin-top: 40px;
       box-shadow: 0 2px 10px rgba(0,0,0,0.08);
     }
-    .access-denied-icon { font-size: 48px; margin-bottom: 12px; }
+    .access-denied-icon { font-size: 44px; margin-bottom: 10px; }
     .access-denied-title { font-size: 18px; font-weight: 700; margin-bottom: 8px; }
-    .access-denied-desc { font-size: 14px; color: var(--hint); margin-bottom: 20px; line-height: 1.4; }
+    .access-denied-desc { font-size: 14px; color: var(--hint); margin-bottom: 16px; line-height: 1.4; }
+    .user-info-card {
+      background: #f8f9fa;
+      border: 1px dashed #d0d7de;
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin: 12px 0 18px 0;
+      text-align: left;
+      font-size: 13px;
+      line-height: 1.6;
+    }
+    .user-info-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 4px;
+    }
+    .user-info-val {
+      font-weight: 700;
+      font-family: monospace;
+      color: var(--button);
+    }
+    .btn-copy-id {
+      background: var(--card-bg);
+      border: 1px solid #d0d7de;
+      border-radius: 6px;
+      padding: 2px 8px;
+      font-size: 11px;
+      cursor: pointer;
+      color: var(--text);
+      font-weight: 600;
+    }
     .btn-contact {
       display: inline-block;
       text-decoration: none;
       background: var(--button);
       color: var(--button-text);
-      padding: 12px 24px;
+      padding: 12px 20px;
       font-weight: 700;
       border-radius: 10px;
-      font-size: 15px;
+      font-size: 14px;
     }
 
     /* Модальное окно настроек (Админка) */
@@ -431,10 +463,25 @@
     <div class="access-denied-icon">⛔️</div>
     <div class="access-denied-title">Доступ ограничен</div>
     <div class="access-denied-desc">
-      Для получения доступа к системе учёта остатков обратитесь к администратору.
+      Для получения доступа к системе учёта обратитесь к администратору.
     </div>
-    <a href="https://t.me/BigMamGlobal" target="_blank" class="btn-contact">
-      Написать в Telegram (@BigMamGlobal)
+
+    <div class="user-info-card">
+      <div class="user-info-row">
+        <span>👤 Имя:</span>
+        <span class="user-info-val" id="deniedNameText">—</span>
+      </div>
+      <div class="user-info-row">
+        <span>🆔 Telegram ID:</span>
+        <div>
+          <span class="user-info-val" id="deniedIdText">—</span>
+          <button type="button" class="btn-copy-id" onclick="copyDeniedId()">Копировать</button>
+        </div>
+      </div>
+    </div>
+
+    <a id="btnContactAdmin" href="https://t.me/BigMamGlobal" target="_blank" class="btn-contact">
+      💬 Написать в Telegram (@BigMamGlobal)
     </a>
   </div>
 
@@ -495,6 +542,14 @@
       <div class="modal-header">
         <div class="modal-title">⚙️ Панель администратора</div>
         <button class="modal-close" onclick="closeAdminModal()">✕</button>
+      </div>
+
+      <!-- 0. Заявки на доступ -->
+      <div id="pendingRequestsCard" class="admin-card" style="display: none; background: #fffbe6; border: 1px solid #ffe58f;">
+        <div class="admin-card-title" style="color: #d46b08;">🔔 Заявки на доступ (<span id="pendingCount">0</span>)</div>
+        <div id="pendingRequestsList" style="max-height: 180px; overflow-y: auto;">
+          <!-- Заполняется динамически -->
+        </div>
       </div>
 
       <!-- 1. Создание нового месяца -->
@@ -671,6 +726,61 @@
       return await res.json();
     }
 
+    // Кэш загруженных месяцев для мгновенного переключения (0 мс)
+    const monthDataCache = {};
+
+    function copyDeniedId() {
+      const idText = document.getElementById("deniedIdText").innerText;
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(idText).then(() => {
+          alert("ID скопирован: " + idText);
+        }).catch(() => {
+          alert("Ваш ID: " + idText);
+        });
+      } else {
+        alert("Ваш ID: " + idText);
+      }
+    }
+
+    function renderPendingRequests(requests) {
+      const card = document.getElementById("pendingRequestsCard");
+      const list = document.getElementById("pendingRequestsList");
+      const count = document.getElementById("pendingCount");
+      if (!card || !list) return;
+
+      if (!requests || requests.length === 0) {
+        card.style.display = "none";
+        return;
+      }
+
+      card.style.display = "block";
+      count.innerText = requests.length;
+      list.innerHTML = "";
+
+      requests.forEach(r => {
+        const item = document.createElement("div");
+        item.style.cssText = "display: flex; justify-content: space-between; align-items: center; padding: 6px 0; border-bottom: 1px dashed #ffd591; font-size: 13px;";
+        item.innerHTML = `
+          <div>
+            <b>${r.name}</b> <span style="color: #8c8c8c;">(${r.id})</span>
+          </div>
+          <div style="display: flex; gap: 4px;">
+            <button class="btn-small" style="padding: 4px 8px; font-size: 11px;" onclick="approveRequest('${r.id}', '${r.name}', 'installer', this)">+ Мастер</button>
+            <button class="btn-small" style="padding: 4px 8px; font-size: 11px; background: #52c41a;" onclick="approveRequest('${r.id}', '${r.name}', 'warehouse', this)">+ Склад</button>
+          </div>
+        `;
+        list.appendChild(item);
+      });
+    }
+
+    async function approveRequest(id, name, type, btn) {
+      if (btn) { btn.disabled = true; btn.innerText = "⏳..."; }
+      document.getElementById("newUserId").value = id;
+      document.getElementById("newUserName").value = name;
+      document.getElementById("newUserType").value = type;
+      await adminAddUser(btn);
+    }
+
     // Инициализация при запуске
     async function initApp() {
       showLoader("Загрузка остатков из таблицы...");
@@ -682,6 +792,24 @@
           document.getElementById("accessDeniedScreen").style.display = "block";
           document.getElementById("mainApp").style.display = "none";
           document.getElementById("statusBanner").style.display = "none";
+
+          const deniedId = tg?.initDataUnsafe?.user?.id || currentUserId;
+          const deniedName = [tg?.initDataUnsafe?.user?.first_name, tg?.initDataUnsafe?.user?.last_name].filter(Boolean).join(" ") || "Новый сотрудник";
+          const deniedUsername = tg?.initDataUnsafe?.user?.username ? `@${tg.initDataUnsafe.user.username}` : "";
+
+          document.getElementById("deniedIdText").innerText = deniedId;
+          document.getElementById("deniedNameText").innerText = deniedName;
+
+          const msgText = encodeURIComponent(`Здравствуйте! Прошу предоставить доступ к системе учёта остатков:\n👤 Имя: ${deniedName} ${deniedUsername}\n🆔 Telegram ID: ${deniedId}`);
+          document.getElementById("btnContactAdmin").href = `https://t.me/BigMamGlobal?text=${msgText}`;
+
+          apiRequest({
+            action: "request_access",
+            userId: deniedId,
+            name: deniedName,
+            username: deniedUsername
+          }).catch(() => {});
+
           return;
         }
 
@@ -711,6 +839,9 @@
           document.getElementById("workerSelectWrapper").style.display = "flex";
           document.getElementById("selectorsBox").className = "selectors-card";
           renderMonthsVisibility(res.allMonths, res.hiddenMonths);
+          if (res.pendingRequests) {
+            renderPendingRequests(res.pendingRequests);
+          }
         } else {
           document.getElementById("userRoleBadge").innerText = `Колонка: ${currentUser.colName}`;
           document.getElementById("adminGearBtn").style.display = "none";
@@ -726,6 +857,8 @@
         // Заполнение полей
         if (res.data) {
           populateData(res.data);
+          const initialKey = `${res.currentMonth}_${res.selectedWorker || currentUser.colName}`;
+          monthDataCache[initialKey] = res.data;
         }
 
       } catch (e) {
@@ -760,12 +893,20 @@
       });
     }
 
-    // Смена месяца или сотрудника со спиннером-точками
+    // Смена месяца или сотрудника со спиннером-точками и мгновенным кэшем
     async function onMonthOrWorkerChange() {
       const month = document.getElementById("monthSelect").value;
       const requestedCol = (currentUser.role === "admin") 
         ? document.getElementById("workerSelect").value 
         : currentUser.colName;
+
+      const cacheKey = `${month}_${requestedCol}`;
+
+      // Мгновенная подстановка из кэша (0 миллисекунд!)
+      if (monthDataCache[cacheKey]) {
+        populateData(monthDataCache[cacheKey]);
+        return;
+      }
 
       // Показываем анимацию точек
       showLoader("Загрузка остатков...");
@@ -778,6 +919,7 @@
           requestedCol: requestedCol
         });
         if (res.status === "success") {
+          monthDataCache[cacheKey] = res.data;
           populateData(res.data);
         }
       } catch (e) {
@@ -820,6 +962,14 @@
         });
 
         if (res.status === "success") {
+          // Обновляем локальный кэш
+          const cacheKey = `${month}_${requestedCol}`;
+          const currentMap = { main: {}, defect: {}, dismantle: {} };
+          items.forEach(it => {
+            if (it.qty !== null) currentMap[it.section][it.name] = it.qty;
+          });
+          monthDataCache[cacheKey] = currentMap;
+
           showStatus("✅ Данные успешно записаны в таблицу!", "success");
           alert("Данные успешно сохранены в таблицу!");
           if (tg) tg.close();
