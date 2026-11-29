@@ -227,6 +227,73 @@
       outline: none;
     }
 
+    /* Переключатель организаций (табы) */
+    .org-tabs-bar {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 12px;
+      background: #eef2f5;
+      padding: 4px;
+      border-radius: 12px;
+    }
+    .org-tab {
+      flex: 1;
+      border: none;
+      background: none;
+      padding: 9px 4px;
+      border-radius: 9px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--hint);
+      cursor: pointer;
+      transition: all 0.2s ease;
+      text-align: center;
+      user-select: none;
+    }
+    .org-tab.active {
+      background: var(--card-bg);
+      color: var(--text);
+      font-weight: 700;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+    }
+
+    /* Список пользователей в админке */
+    .user-item-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 0;
+      border-bottom: 1px solid #f0f0f0;
+      font-size: 13px;
+    }
+    .user-item-info {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .user-item-name {
+      font-weight: 700;
+      color: var(--text);
+    }
+    .user-item-sub {
+      font-size: 11px;
+      color: var(--hint);
+    }
+    .btn-delete-user {
+      background: #fff1f0;
+      border: 1px solid #ffa39e;
+      color: #cf1322;
+      border-radius: 6px;
+      padding: 4px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .btn-delete-user:active {
+      background: #ffccc7;
+    }
+
     .submit-btn {
       width: 100%;
       padding: 15px;
@@ -499,6 +566,13 @@
       </button>
     </div>
 
+    <!-- Вкладки организаций -->
+    <div class="org-tabs-bar">
+      <button type="button" class="org-tab active" id="tab_avo" onclick="switchOrg('avo', this)">🏢 АВО</button>
+      <button type="button" class="org-tab" id="tab_mbk" onclick="switchOrg('mbk', this)">🚛 МБК</button>
+      <button type="button" class="org-tab" id="tab_traektoria" onclick="switchOrg('traektoria', this)">🛰 Траектория</button>
+    </div>
+
     <!-- Селекторы месяца и сотрудника -->
     <div id="selectorsBox" class="selectors-card">
       <div class="selector-item">
@@ -580,6 +654,14 @@
         <button class="btn-small" onclick="adminAddUser(this)">➕ Добавить доступ</button>
       </div>
 
+      <!-- 3.1. Зарегистрированные пользователи с возможностью удаления -->
+      <div class="admin-card">
+        <div class="admin-card-title">👥 Зарегистрированные пользователи</div>
+        <div id="usersListContainer" style="max-height: 180px; overflow-y: auto;">
+          <!-- Заполняется динамически -->
+        </div>
+      </div>
+
       <!-- 4. Отправка отчёта на почту -->
       <div class="admin-card">
         <div class="admin-card-title">📧 Отправить отчёт на почту</div>
@@ -610,40 +692,101 @@
     let currentUser = null;
     let serverInitData = null;
 
-    // Структура оборудования
-    const STRUCTURE = {
-      main: [
-        "Флит телематик ст+ 24в Зеленый",
-        "Аво (Пальмита)",
-        "Флит телематик 12в Синий",
-        "Фарос Коричневый",
-        "Фарос pules М  Белый",
-        "Маяк без магнита",
-        "Маяк с магнитом",
-        "Маяк Мини",
-        "Маяк Мини с Магнитом",
-        "Маяк Мини plus без магнита",
-        "Маяк Мини plus с  магнита",
-        "Флит ст 24в без маяка"
-      ],
-      defect: [
-        "Флит телематик 12в Синий",
-        "Флит телематик ст+ 24в Зеленый",
-        "Фарос",
-        "Маяк",
-        "Маяк магнит",
-        "МТ-5"
-      ],
-      dismantle: [
-        "Флит телематик 12в Синий",
-        "Флит телематик ст+ 24в Зеленый",
-        "Фарос",
-        "Маяк",
-        "Демонтаж 12в (МТ-5)",
-        "Аво (Пальмира) комплект+маяк",
-        "Аво (Пальмира) Уровень"
-      ]
+    // Структура оборудования по организациям
+    const ORG_STRUCTURES = {
+      avo: {
+        name: "АВО",
+        main: [
+          "Флит телематик ст+ 24в Зеленый",
+          "Аво (Пальмита)",
+          "Флит телематик 12в Синий",
+          "Фарос Коричневый",
+          "Фарос pules М  Белый",
+          "Маяк без магнита",
+          "Маяк с магнитом",
+          "Маяк Мини",
+          "Маяк Мини с Магнитом",
+          "Маяк Мини plus без магнита",
+          "Маяк Мини plus с  магнита",
+          "Флит ст 24в без маяка"
+        ],
+        defect: [
+          "Флит телематик 12в Синий",
+          "Флит телематик ст+ 24в Зеленый",
+          "Фарос",
+          "Маяк",
+          "Маяк магнит",
+          "МТ-5"
+        ],
+        dismantle: [
+          "Флит телематик 12в Синий",
+          "Флит телематик ст+ 24в Зеленый",
+          "Фарос",
+          "Маяк",
+          "Демонтаж 12в (МТ-5)",
+          "Аво (Пальмира) комплект+маяк",
+          "Аво (Пальмира) Уровень"
+        ]
+      },
+      mbk: {
+        name: "МБК",
+        main: [
+          "Умка 302",
+          "Умка 315",
+          "Реле",
+          "Предохранитель",
+          "Датчик температуры",
+          "12в синие",
+          "Фарос красные",
+          "Маяк магнит",
+          "Маяк мини",
+          "Маяк мини с магнитом"
+        ],
+        defect: [
+          "Маяк бу"
+        ],
+        dismantle: [
+          "Умка 302",
+          "Умка 315",
+          "Реле"
+        ]
+      },
+      traektoria: {
+        name: "Траектория",
+        main: [
+          "Умка 315",
+          "ДУТ BLE"
+        ],
+        defect: [
+          "ДУТ BLE (неисправен)",
+          "Умка 315 (неисправен)"
+        ],
+        dismantle: [
+          "Умка 315",
+          "ДУТ BLE"
+        ]
+      }
     };
+
+    let currentOrg = "avo";
+
+    function switchOrg(orgKey, btn) {
+      if (currentOrg === orgKey) return;
+      currentOrg = orgKey;
+
+      document.querySelectorAll(".org-tab").forEach(t => t.classList.remove("active"));
+      if (btn) btn.classList.add("active");
+
+      applyOrgStructure(orgKey);
+      onMonthOrWorkerChange();
+    }
+
+    function applyOrgStructure(orgKey) {
+      const org = ORG_STRUCTURES[orgKey] || ORG_STRUCTURES.avo;
+      renderSection(org.main, "mainItems", "main");
+      renderSection(org.defect, "defectItems", "defect");
+      renderSection(org.dismantle, "dismantleItems", "dismantle");
+    }
 
     function renderSection(items, containerId, sectionKey) {
       const container = document.getElementById(containerId);
@@ -671,9 +814,7 @@
       input.value = val === 0 ? "" : val;
     }
 
-    renderSection(STRUCTURE.main, "mainItems", "main");
-    renderSection(STRUCTURE.defect, "defectItems", "defect");
-    renderSection(STRUCTURE.dismantle, "dismantleItems", "dismantle");
+    applyOrgStructure("avo");
 
     const BRAILLE_FRAMES = ["⠋", "⠙", "⠹", "⠸", "⠼", "⠴", "⠦", "⠧"];
     let spinnerInterval = null;
@@ -842,6 +983,9 @@
           if (res.pendingRequests) {
             renderPendingRequests(res.pendingRequests);
           }
+          if (res.settings && res.settings.users) {
+            renderUsersList(res.settings.users);
+          }
         } else {
           document.getElementById("userRoleBadge").innerText = `Колонка: ${currentUser.colName}`;
           document.getElementById("adminGearBtn").style.display = "none";
@@ -900,7 +1044,7 @@
         ? document.getElementById("workerSelect").value 
         : currentUser.colName;
 
-      const cacheKey = `${month}_${requestedCol}`;
+      const cacheKey = `${currentOrg}_${month}_${requestedCol}`;
 
       // Мгновенная подстановка из кэша (0 миллисекунд!)
       if (monthDataCache[cacheKey]) {
@@ -908,13 +1052,14 @@
         return;
       }
 
-      // Показываем анимацию точек
-      showLoader("Загрузка остатков...");
+      const orgName = ORG_STRUCTURES[currentOrg]?.name || "АВО";
+      showLoader(`Загрузка остатков (${orgName} / ${month})...`);
 
       try {
         const res = await apiRequest({
           action: "get_month_data",
           userId: currentUserId,
+          org: currentOrg,
           month: month,
           requestedCol: requestedCol
         });
@@ -950,12 +1095,14 @@
       const btn = document.getElementById("submitBtn");
       btn.disabled = true;
       btn.innerText = "Сохранение...";
-      showLoader(`💾 Запись остатков в ${month}...`);
+      const orgName = ORG_STRUCTURES[currentOrg]?.name || "АВО";
+      showLoader(`💾 Запись (${orgName} / ${month})...`);
 
       try {
         const res = await apiRequest({
           action: "save_data",
           userId: currentUserId,
+          org: currentOrg,
           month: month,
           requestedCol: requestedCol,
           items: items
@@ -963,7 +1110,7 @@
 
         if (res.status === "success") {
           // Обновляем локальный кэш
-          const cacheKey = `${month}_${requestedCol}`;
+          const cacheKey = `${currentOrg}_${month}_${requestedCol}`;
           const currentMap = { main: {}, defect: {}, dismantle: {} };
           items.forEach(it => {
             if (it.qty !== null) currentMap[it.section][it.name] = it.qty;
@@ -991,21 +1138,90 @@
     // Панель администратора
     async function openAdminModal() {
       document.getElementById("adminModal").style.display = "block";
-      if (!serverInitData || !serverInitData.allMonths || serverInitData.allMonths.length === 0) {
-        showLoader("Загрузка списка месяцев...");
-        try {
-          const res = await apiRequest({ action: "get_init", userId: currentUserId });
-          if (res.status === "success") {
-            serverInitData = res;
-            renderMonthsVisibility(res.allMonths, res.hiddenMonths);
+      showLoader("Загрузка настроек...");
+      try {
+        const res = await apiRequest({ action: "get_init", userId: currentUserId });
+        if (res.status === "success") {
+          serverInitData = res;
+          renderMonthsVisibility(res.allMonths, res.hiddenMonths);
+          if (res.pendingRequests) {
+            renderPendingRequests(res.pendingRequests);
           }
-        } catch (e) {
-          console.error("Ошибка загрузки настроек:", e);
-        } finally {
-          hideLoader();
+          if (res.settings && res.settings.users) {
+            renderUsersList(res.settings.users);
+          }
+          if (res.settings && res.settings.users) {
+            renderUsersList(res.settings.users);
+          }
         }
-      } else {
-        renderMonthsVisibility(serverInitData.allMonths, serverInitData.hiddenMonths);
+      } catch (e) {
+        console.error("Ошибка загрузки настроек:", e);
+      } finally {
+        hideLoader();
+      }
+    }
+
+    function renderUsersList(users) {
+      const container = document.getElementById("usersListContainer");
+      if (!container) return;
+      container.innerHTML = "";
+
+      if (!users || users.length === 0) {
+        container.innerHTML = '<div style="color: var(--hint); font-size: 13px; padding: 6px 0;">Нет зарегистрированных пользователей</div>';
+        return;
+      }
+
+      users.forEach(u => {
+        const row = document.createElement("div");
+        row.className = "user-item-row";
+        const roleLabel = (u.role === "admin") ? "Администратор" : (u.role === "warehouse" ? "Склад" : `Мастер (${u.colName})`);
+        row.innerHTML = `
+          <div class="user-item-info">
+            <span class="user-item-name">${u.name}</span>
+            <span class="user-item-sub">ID: ${u.id} • ${roleLabel}</span>
+          </div>
+          ${(u.role !== "admin") ? `
+            <button type="button" class="btn-delete-user" onclick="deleteUser('${u.id}', '${u.name}', this)">
+              🗑 Удалить
+            </button>
+          ` : '<span style="font-size: 11px; color: var(--hint); font-weight: 600;">Владелец</span>'}
+        `;
+        container.appendChild(row);
+      });
+    }
+
+    async function deleteUser(targetId, targetName, btn) {
+      if (!confirm(`Удалить доступ для сотрудника ${targetName} (ID: ${targetId})?`)) return;
+
+      if (btn) {
+        btn.disabled = true;
+        btn.innerText = "⏳...";
+      }
+
+      showLoader(`Удаление сотрудника ${targetName}...`);
+      try {
+        const res = await apiRequest({
+          action: "delete_user",
+          userId: currentUserId,
+          targetUserId: targetId
+        });
+
+        alert(res.message);
+        if (res.status === "success") {
+          if (res.settings && res.settings.users) {
+            renderUsersList(res.settings.users);
+          } else {
+            openAdminModal();
+          }
+        }
+      } catch (e) {
+        alert("Ошибка удаления: " + e.message);
+      } finally {
+        hideLoader();
+        if (btn) {
+          btn.disabled = false;
+          btn.innerText = "🗑 Удалить";
+        }
       }
     }
     function closeAdminModal() {
