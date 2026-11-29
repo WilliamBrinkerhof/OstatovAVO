@@ -290,20 +290,16 @@
       border: 1px solid #ebebeb;
       text-align: center;
     }
-    .spinner-circle {
-      width: 40px;
-      height: 40px;
-      border: 4px solid #f0f0f0;
-      border-top: 4px solid var(--button);
-      border-radius: 50%;
-      animation: spin 0.75s linear infinite;
-    }
-    @keyframes spin {
-      0% { transform: rotate(0deg); }
-      100% { transform: rotate(360deg); }
+    .braille-spinner {
+      font-size: 42px;
+      color: var(--button);
+      line-height: 1;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, monospace;
+      font-weight: bold;
+      user-select: none;
     }
     .spinner-text {
-      font-size: 14px;
+      font-size: 15px;
       font-weight: 700;
       color: var(--text);
     }
@@ -417,11 +413,11 @@
 </head>
 <body>
 
-  <!-- Кругляшок-индикатор загрузки (показывается при смене месяца) -->
+  <!-- Индикатор загрузки с точками-прогрессом (⠋ ⠙ ⠹ ⠸ ⠼ ⠴ ⠦ ⠧) -->
   <div id="loadingOverlay" class="loading-overlay">
     <div class="spinner-box">
-      <div class="spinner-circle"></div>
-      <div class="spinner-text" id="spinnerText">Синхронизация с таблицей...</div>
+      <div class="braille-spinner" id="brailleSpinner">⠋</div>
+      <div class="spinner-text" id="spinnerText">Загрузка остатков...</div>
     </div>
   </div>
 
@@ -624,14 +620,35 @@
     renderSection(STRUCTURE.defect, "defectItems", "defect");
     renderSection(STRUCTURE.dismantle, "dismantleItems", "dismantle");
 
+    const BRAILLE_FRAMES = ["⠋", "⠙", "⠹", "⠸", "⠼", "⠴", "⠦", "⠧"];
+    let spinnerInterval = null;
+    let frameIndex = 0;
+
     function showLoader(text) {
       const overlay = document.getElementById("loadingOverlay");
       const spinnerText = document.getElementById("spinnerText");
-      spinnerText.innerText = text || "Синхронизация...";
+      const brailleSpinner = document.getElementById("brailleSpinner");
+
+      spinnerText.innerText = text || "Загрузка остатков...";
       overlay.style.display = "flex";
+
+      if (spinnerInterval) clearInterval(spinnerInterval);
+      frameIndex = 0;
+      if (brailleSpinner) brailleSpinner.innerText = BRAILLE_FRAMES[0];
+
+      spinnerInterval = setInterval(() => {
+        frameIndex = (frameIndex + 1) % BRAILLE_FRAMES.length;
+        if (brailleSpinner) {
+          brailleSpinner.innerText = BRAILLE_FRAMES[frameIndex];
+        }
+      }, 90);
     }
 
     function hideLoader() {
+      if (spinnerInterval) {
+        clearInterval(spinnerInterval);
+        spinnerInterval = null;
+      }
       document.getElementById("loadingOverlay").style.display = "none";
     }
 
@@ -740,15 +757,15 @@
       });
     }
 
-    // Смена месяца или сотрудника со спиннером-кругляшком
+    // Смена месяца или сотрудника со спиннером-точками
     async function onMonthOrWorkerChange() {
       const month = document.getElementById("monthSelect").value;
       const requestedCol = (currentUser.role === "admin") 
         ? document.getElementById("workerSelect").value 
         : currentUser.colName;
 
-      // Показываем кругляшок загрузки
-      showLoader(`⏳ Загрузка остатков (${month} / ${requestedCol})...`);
+      // Показываем анимацию точек
+      showLoader("Загрузка остатков...");
 
       try {
         const res = await apiRequest({
