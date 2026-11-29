@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Учёт остатков оборудования</title>
+  <title>Учёт остатков АВО</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     :root {
@@ -24,10 +24,7 @@
       --success-text: #389e0d;
     }
 
-    * {
-      box-sizing: border-box;
-    }
-
+    * { box-sizing: border-box; }
     body {
       margin: 0;
       padding: 12px;
@@ -41,23 +38,69 @@
       background: var(--card-bg);
       border-radius: 12px;
       padding: 14px;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
       box-shadow: 0 1px 4px rgba(0,0,0,0.06);
     }
 
-    label {
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .user-info {
+      font-size: 14px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .badge-role {
+      font-size: 11px;
+      background: #e6f7ff;
+      color: #1890ff;
+      padding: 2px 8px;
+      border-radius: 10px;
+      font-weight: 600;
+    }
+
+    .btn-gear {
+      background: #f0f0f0;
+      border: 1px solid #d9d9d9;
+      border-radius: 8px;
+      padding: 6px 12px;
       font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .selectors-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .selectors-grid.single {
+      grid-template-columns: 1fr;
+    }
+
+    label {
+      font-size: 12px;
       font-weight: 600;
       color: var(--hint);
       text-transform: uppercase;
       display: block;
-      margin-bottom: 6px;
+      margin-bottom: 4px;
     }
 
-    select {
+    select, input[type="text"], input[type="email"] {
       width: 100%;
-      padding: 12px;
-      font-size: 16px;
+      padding: 10px;
+      font-size: 15px;
       font-weight: 600;
       border-radius: 8px;
       border: 1px solid #d9d9d9;
@@ -77,46 +120,39 @@
     .section-title {
       font-size: 15px;
       font-weight: 700;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
       display: flex;
       align-items: center;
       gap: 6px;
     }
 
-    /* БРАК — выделен красным */
+    /* Секции */
     .defect-section {
       background: var(--defect-bg);
       border: 2px solid var(--defect-border);
     }
-    .defect-section .section-title {
-      color: var(--defect-text);
-    }
+    .defect-section .section-title { color: var(--defect-text); }
 
-    /* ДЕМОНТАЖ — выделен жёлтым */
     .dismantle-section {
       background: var(--dismantle-bg);
       border-left: 4px solid var(--dismantle-border);
     }
-    .dismantle-section .section-title {
-      color: var(--dismantle-text);
-    }
+    .dismantle-section .section-title { color: var(--dismantle-text); }
 
     .item-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 10px 0;
+      padding: 8px 0;
       border-bottom: 1px solid rgba(0,0,0,0.06);
     }
-    .item-row:last-child {
-      border-bottom: none;
-    }
+    .item-row:last-child { border-bottom: none; }
 
     .item-name {
       font-size: 14px;
       font-weight: 500;
       flex: 1;
-      padding-right: 10px;
+      padding-right: 8px;
       line-height: 1.3;
     }
 
@@ -142,12 +178,10 @@
       user-select: none;
       touch-action: manipulation;
     }
-    .btn-step:active {
-      background: #e8e8e8;
-    }
+    .btn-step:active { background: #e8e8e8; }
 
     .qty-input {
-      width: 50px;
+      width: 52px;
       height: 34px;
       text-align: center;
       font-size: 15px;
@@ -159,11 +193,27 @@
       outline: none;
     }
 
+    .submit-btn {
+      width: 100%;
+      padding: 15px;
+      background-color: var(--button);
+      color: var(--button-text);
+      font-size: 16px;
+      font-weight: 700;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      margin-top: 10px;
+      margin-bottom: 25px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.12);
+    }
+    .submit-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
     .status-banner {
       display: none;
       padding: 12px;
       border-radius: 8px;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
       font-size: 14px;
       font-weight: 600;
       text-align: center;
@@ -181,62 +231,192 @@
       color: var(--defect-text);
     }
 
-    .submit-btn {
-      width: 100%;
-      padding: 15px;
-      background-color: var(--button);
+    /* Экран блокировки */
+    .access-denied-box {
+      display: none;
+      background: var(--card-bg);
+      border-radius: 14px;
+      padding: 24px;
+      text-align: center;
+      margin-top: 50px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+    }
+    .access-denied-icon { font-size: 48px; margin-bottom: 12px; }
+    .access-denied-title { font-size: 18px; font-weight: 700; margin-bottom: 8px; }
+    .access-denied-desc { font-size: 14px; color: var(--hint); margin-bottom: 20px; line-height: 1.4; }
+    .btn-contact {
+      display: inline-block;
+      text-decoration: none;
+      background: var(--button);
       color: var(--button-text);
-      font-size: 16px;
+      padding: 12px 24px;
       font-weight: 700;
-      border: none;
       border-radius: 10px;
-      cursor: pointer;
-      margin-top: 10px;
-      margin-bottom: 30px;
-      box-shadow: 0 2px 6px rgba(0,0,0,0.12);
-      transition: opacity 0.2s;
+      font-size: 15px;
     }
 
-    .submit-btn:disabled {
-      opacity: 0.6;
-      cursor: not-allowed;
+    /* Модальное окно настроек (Админка) */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(0,0,0,0.5);
+      z-index: 1000;
+      padding: 14px;
+      overflow-y: auto;
+    }
+    .modal-content {
+      background: var(--card-bg);
+      border-radius: 14px;
+      padding: 18px;
+      max-width: 480px;
+      margin: 20px auto;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.15);
+    }
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      border-bottom: 1px solid #eee;
+      padding-bottom: 10px;
+    }
+    .modal-title { font-size: 17px; font-weight: 700; }
+    .modal-close {
+      background: none;
+      border: none;
+      font-size: 24px;
+      cursor: pointer;
+      color: var(--hint);
+    }
+    .admin-card {
+      background: #fafafa;
+      border: 1px solid #e8e8e8;
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 14px;
+    }
+    .admin-card-title { font-size: 14px; font-weight: 700; margin-bottom: 8px; color: #333; }
+    .btn-small {
+      width: 100%;
+      padding: 10px;
+      background: var(--button);
+      color: #fff;
+      font-weight: 600;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      margin-top: 8px;
     }
   </style>
 </head>
 <body>
 
-  <!-- Уведомление о статусе -->
-  <div id="statusBanner" class="status-banner"></div>
-
-  <!-- Выбор сотрудника -->
-  <div class="header-box">
-    <label for="workerSelect">Сотрудник / Склад</label>
-    <select id="workerSelect">
-      <option value="Вадим">Вадим</option>
-      <option value="Саша">Саша</option>
-      <option value="Склад">Склад</option>
-    </select>
+  <!-- Экран блокировки (для неавторизованных) -->
+  <div id="accessDeniedScreen" class="access-denied-box">
+    <div class="access-denied-icon">⛔️</div>
+    <div class="access-denied-title">Доступ ограничен</div>
+    <div class="access-denied-desc">
+      Для получения доступа к системе учёта остатков обратитесь к администратору.
+    </div>
+    <a href="https://t.me/BigMamGlobal" target="_blank" class="btn-contact">
+      Написать в Telegram (@BigMamGlobal)
+    </a>
   </div>
 
-  <!-- Блок 1. Основное оборудование -->
-  <div class="section-card">
-    <div class="section-title">📦 Основное оборудование</div>
-    <div id="mainItems"></div>
+  <!-- Основной экран приложения -->
+  <div id="mainApp" style="display: none;">
+    <div id="statusBanner" class="status-banner"></div>
+
+    <div class="header-box">
+      <div class="top-bar">
+        <div class="user-info">
+          <span id="userName">Сотрудник</span>
+          <span id="userRoleBadge" class="badge-role">...</span>
+        </div>
+        <button id="adminGearBtn" class="btn-gear" style="display: none;" onclick="openAdminModal()">
+          ⚙️ Настройки
+        </button>
+      </div>
+
+      <div id="selectorsBox" class="selectors-grid">
+        <!-- Выбор месяца -->
+        <div>
+          <label for="monthSelect">Месяц</label>
+          <select id="monthSelect" onchange="onMonthOrWorkerChange()"></select>
+        </div>
+        <!-- Выбор сотрудника (для Admin) -->
+        <div id="workerSelectWrapper">
+          <label for="workerSelect">Сотрудник</label>
+          <select id="workerSelect" onchange="onMonthOrWorkerChange()">
+            <option value="Вадим">Вадим</option>
+            <option value="Саша">Саша</option>
+            <option value="Склад">Склад</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- Блок 1. Комплекты (исправное оборудование) -->
+    <div class="section-card">
+      <div class="section-title">📦 Комплекты (исправное оборудование)</div>
+      <div id="mainItems"></div>
+    </div>
+
+    <!-- Блок 2. БРАК -->
+    <div class="section-card defect-section">
+      <div class="section-title">⚠️ БРАК (ВНИМАНИЕ)</div>
+      <div id="defectItems"></div>
+    </div>
+
+    <!-- Блок 3. Демонтаж -->
+    <div class="section-card dismantle-section">
+      <div class="section-title">🔧 Демонтаж</div>
+      <div id="dismantleItems"></div>
+    </div>
+
+    <button class="submit-btn" id="submitBtn" onclick="submitData()">💾 Сохранить остатки</button>
   </div>
 
-  <!-- Блок 2. БРАК (Выделен ярко-красным) -->
-  <div class="section-card defect-section">
-    <div class="section-title">⚠️ БРАК (ВНИМАНИЕ)</div>
-    <div id="defectItems"></div>
-  </div>
+  <!-- Модальное окно панели администратора (только для Alex) -->
+  <div id="adminModal" class="modal-overlay">
+    <div class="modal-content">
+      <div class="modal-header">
+        <div class="modal-title">⚙️ Панель администратора</div>
+        <button class="modal-close" onclick="closeAdminModal()">✕</button>
+      </div>
 
-  <!-- Блок 3. Демонтаж -->
-  <div class="section-card dismantle-section">
-    <div class="section-title">🔧 Демонтаж</div>
-    <div id="dismantleItems"></div>
-  </div>
+      <!-- 1. Создание нового месяца -->
+      <div class="admin-card">
+        <div class="admin-card-title">📅 Создать новый месяц</div>
+        <input type="text" id="newMonthInput" placeholder="Например: декабрь 26">
+        <button class="btn-small" onclick="adminCreateMonth()">➕ Создать чистый лист</button>
+      </div>
 
-  <button class="submit-btn" id="submitBtn" onclick="submitData()">Отправить в таблицу</button>
+      <!-- 2. Добавление пользователя -->
+      <div class="admin-card">
+        <div class="admin-card-title">👥 Добавить пользователя</div>
+        <input type="text" id="newUserId" placeholder="Telegram ID (например: 123456789)" style="margin-bottom: 6px;">
+        <input type="text" id="newUserName" placeholder="Имя сотрудника" style="margin-bottom: 6px;">
+        <select id="newUserRole" style="margin-bottom: 6px;">
+          <option value="Вадим">Колонка «Вадим»</option>
+          <option value="Саша">Колонка «Саша»</option>
+          <option value="Склад">Колонка «Склад»</option>
+        </select>
+        <button class="btn-small" onclick="adminAddUser()">➕ Добавить доступ</button>
+      </div>
+
+      <!-- 3. Отправка отчёта на почту -->
+      <div class="admin-card">
+        <div class="admin-card-title">📧 Отправить отчёт на почту</div>
+        <input type="email" id="emailInput" placeholder="Ваш email для отчёта" value="8797alex@gmail.com" style="margin-bottom: 6px;">
+        <label style="display: flex; align-items: center; gap: 6px; font-weight: normal; margin-top: 4px; text-transform: none;">
+          <input type="checkbox" id="formatExcel" checked disabled> Формат Excel (.xlsx)
+        </label>
+        <button class="btn-small" onclick="adminSendEmail()">📤 Отправить книгу на почту</button>
+      </div>
+    </div>
+  </div>
 
   <script>
     const tg = window.Telegram?.WebApp;
@@ -245,23 +425,26 @@
       tg.expand();
     }
 
-    // ВСТАВЬТЕ СЮДА ВАШ URL ВЕБ-ПРИЛОЖЕНИЯ ИЗ GOOGLE APPS SCRIPT:
     const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbz_a__v7JOKyEl5HIRR-7ZCUVImj1-6taH3uJuC_SmWf9dyZOpvC15LarHY06KJDmtDiQ/exec";
 
+    // Определение Telegram ID (в среде Telegram берётся автоматически, при тесте в браузере — ID Алекса)
+    let currentUserId = tg?.initDataUnsafe?.user?.id || 7538863876;
+    let currentUser = null;
+
+    // Структура оборудования (без строки "Комплекты" как позиции ввода!)
     const STRUCTURE = {
       main: [
         "Флит телематик ст+ 24в Зеленый",
-        "Комплекты",
         "Аво (Пальмита)",
         "Флит телематик 12в Синий",
         "Фарос Коричневый",
+        "Фарос pules М  Белый",
         "Маяк без магнита",
         "Маяк с магнитом",
         "Маяк Мини",
         "Маяк Мини с Магнитом",
         "Маяк Мини plus без магнита",
         "Маяк Мини plus с  магнита",
-        "Фарос pules М  Белый",
         "Флит ст 24в без маяка"
       ],
       defect: [
@@ -285,6 +468,7 @@
 
     function renderSection(items, containerId, sectionKey) {
       const container = document.getElementById(containerId);
+      container.innerHTML = "";
       items.forEach((item, index) => {
         const id = `${sectionKey}_${index}`;
         const row = document.createElement("div");
@@ -317,68 +501,224 @@
       banner.className = `status-banner ${type}`;
       banner.innerText = text;
       banner.scrollIntoView({ behavior: "smooth" });
+      if (type === "success") {
+        setTimeout(() => { banner.style.display = "none"; }, 4000);
+      }
+    }
+
+    async function apiRequest(payload) {
+      const res = await fetch(SCRIPT_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(payload)
+      });
+      return await res.json();
+    }
+
+    // Инициализация при запуске
+    async function initApp() {
+      try {
+        const res = await apiRequest({ action: "get_init", userId: currentUserId });
+
+        if (res.status === "forbidden") {
+          document.getElementById("accessDeniedScreen").style.display = "block";
+          document.getElementById("mainApp").style.display = "none";
+          return;
+        }
+
+        currentUser = res.user;
+        document.getElementById("accessDeniedScreen").style.display = "none";
+        document.getElementById("mainApp").style.display = "block";
+
+        document.getElementById("userName").innerText = currentUser.name;
+
+        // Настройка прав и селекторов
+        if (currentUser.role === "admin") {
+          document.getElementById("userRoleBadge").innerText = "Администратор";
+          document.getElementById("adminGearBtn").style.display = "flex";
+          document.getElementById("workerSelectWrapper").style.display = "block";
+          document.getElementById("selectorsBox").className = "selectors-grid";
+        } else {
+          document.getElementById("userRoleBadge").innerText = `Колонка: ${currentUser.colName}`;
+          document.getElementById("adminGearBtn").style.display = "none";
+          document.getElementById("workerSelectWrapper").style.display = "none";
+          document.getElementById("selectorsBox").className = "selectors-grid single";
+        }
+
+        // Заполнение списка месяцев
+        populateMonths(res.months, res.currentMonth);
+
+        // Заполнение полей текущими сохранёнными данными
+        populateData(res.data);
+
+      } catch (e) {
+        showStatus("Ошибка подключения к таблице: " + e.message, "error");
+      }
+    }
+
+    function populateMonths(months, selectedMonth) {
+      const sel = document.getElementById("monthSelect");
+      sel.innerHTML = "";
+      months.forEach(m => {
+        const opt = document.createElement("option");
+        opt.value = m;
+        opt.innerText = m;
+        if (m === selectedMonth) opt.selected = true;
+        sel.appendChild(opt);
+      });
+    }
+
+    function populateData(data) {
+      const inputs = document.querySelectorAll(".qty-input");
+      inputs.forEach(inp => {
+        const sec = inp.getAttribute("data-section");
+        const name = inp.getAttribute("data-name");
+        if (data && data[sec] && data[sec][name] !== undefined) {
+          inp.value = data[sec][name];
+        } else {
+          inp.value = "";
+        }
+      });
+    }
+
+    async function onMonthOrWorkerChange() {
+      const month = document.getElementById("monthSelect").value;
+      const requestedCol = (currentUser.role === "admin") 
+        ? document.getElementById("workerSelect").value 
+        : currentUser.colName;
+
+      try {
+        const res = await apiRequest({
+          action: "get_month_data",
+          userId: currentUserId,
+          month: month,
+          requestedCol: requestedCol
+        });
+        if (res.status === "success") {
+          populateData(res.data);
+        }
+      } catch (e) {
+        showStatus("Ошибка подгрузки данных: " + e.message, "error");
+      }
     }
 
     async function submitData() {
-      const worker = document.getElementById("workerSelect").value;
+      const month = document.getElementById("monthSelect").value;
+      const requestedCol = (currentUser.role === "admin") 
+        ? document.getElementById("workerSelect").value 
+        : currentUser.colName;
+
       const inputs = document.querySelectorAll(".qty-input");
       const items = [];
 
       inputs.forEach(inp => {
         const val = inp.value.trim();
-        if (val !== "" && parseInt(val) > 0) {
-          items.push({
-            section: inp.getAttribute("data-section"),
-            name: inp.getAttribute("data-name"),
-            qty: parseInt(val)
-          });
-        }
+        items.push({
+          section: inp.getAttribute("data-section"),
+          name: inp.getAttribute("data-name"),
+          qty: (val !== "" && !isNaN(val)) ? parseInt(val) : null
+        });
       });
-
-      if (items.length === 0) {
-        alert("Вы не заполнили ни одной позиции!");
-        return;
-      }
-
-      if (SCRIPT_URL.includes("ВАШ_APPS_SCRIPT_ID")) {
-        alert("Внимание: в файле index.html ещё не указан реальный SCRIPT_URL из Google Apps Script!\nПожалуйста, разверните веб-приложение в Google Таблице и замените SCRIPT_URL.");
-        return;
-      }
 
       const btn = document.getElementById("submitBtn");
       btn.disabled = true;
-      btn.innerText = "Отправка...";
+      btn.innerText = "Сохранение...";
 
       try {
-        // Отправляем с Content-Type: text/plain, чтобы избежать проблем с CORS preflight (OPTIONS) в Apps Script
-        const res = await fetch(SCRIPT_URL, {
-          method: "POST",
-          headers: {
-            "Content-Type": "text/plain;charset=utf-8"
-          },
-          body: JSON.stringify({ worker, items })
+        const res = await apiRequest({
+          action: "save_data",
+          userId: currentUserId,
+          month: month,
+          requestedCol: requestedCol,
+          items: items
         });
-        
-        const result = await res.json();
-        
-        if (result.status === "success") {
-          showStatus(" Данные успешно записаны в таблицу!", "success");
-          alert("Данные успешно внесены в таблицу!");
+
+        if (res.status === "success") {
+          showStatus("✅ Данные успешно записаны в таблицу!", "success");
+          alert("Данные успешно сохранены в таблицу!");
           if (tg) tg.close();
         } else {
-          showStatus("❌ Ошибка: " + (result.message || "Не удалось сохранить"), "error");
-          alert("Ошибка: " + result.message);
+          showStatus("❌ Ошибка: " + res.message, "error");
+          alert("Ошибка: " + res.message);
         }
       } catch (e) {
-        // Если ответ не JSON или произошёл редирект Google Script
-        showStatus(" Данные отправлены! Проверьте таблицу.", "success");
+        showStatus("✅ Данные отправлены в таблицу!", "success");
         alert("Данные отправлены! Проверьте таблицу.");
         if (tg) tg.close();
       } finally {
         btn.disabled = false;
-        btn.innerText = "Отправить в таблицу";
+        btn.innerText = "💾 Сохранить остатки";
       }
     }
+
+    // Панель администратора
+    function openAdminModal() {
+      document.getElementById("adminModal").style.display = "block";
+    }
+    function closeAdminModal() {
+      document.getElementById("adminModal").style.display = "none";
+    }
+
+    async function adminCreateMonth() {
+      const name = document.getElementById("newMonthInput").value.trim();
+      if (!name) return alert("Введите название месяца!");
+
+      const res = await apiRequest({
+        action: "create_month",
+        userId: currentUserId,
+        monthName: name
+      });
+
+      if (res.status === "success") {
+        alert(res.message);
+        document.getElementById("newMonthInput").value = "";
+        populateMonths(res.months, name);
+        onMonthOrWorkerChange();
+        closeAdminModal();
+      } else {
+        alert("Ошибка: " + res.message);
+      }
+    }
+
+    async function adminAddUser() {
+      const id = document.getElementById("newUserId").value.trim();
+      const name = document.getElementById("newUserName").value.trim();
+      const role = document.getElementById("newUserRole").value;
+
+      if (!id || !name) return alert("Заполните ID и имя!");
+
+      const res = await apiRequest({
+        action: "add_user",
+        userId: currentUserId,
+        newUserId: id,
+        newName: name,
+        newRole: role
+      });
+
+      alert(res.message);
+      if (res.status === "success") {
+        document.getElementById("newUserId").value = "";
+        document.getElementById("newUserName").value = "";
+      }
+    }
+
+    async function adminSendEmail() {
+      const email = document.getElementById("emailInput").value.trim();
+      if (!email) return alert("Укажите email!");
+
+      alert("Формирование отчёта... Это может занять несколько секунд.");
+      const res = await apiRequest({
+        action: "send_email",
+        userId: currentUserId,
+        email: email,
+        format: "xlsx"
+      });
+
+      alert(res.message);
+    }
+
+    // Старт приложения
+    initApp();
   </script>
 </body>
 </html>
