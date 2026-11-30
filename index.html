@@ -571,8 +571,8 @@
       </button>
     </div>
 
-    <!-- Вкладки организаций -->
-    <div class="org-tabs-bar">
+    <!-- Вкладки организаций (скрыты для мастеров, приложение чисто под АВО) -->
+    <div class="org-tabs-bar" id="orgTabsBar" style="display: none;">
       <button type="button" class="org-tab active" id="tab_avo" onclick="switchOrg('avo', this)">🏢 АВО</button>
       <button type="button" class="org-tab" id="tab_mbk" onclick="switchOrg('mbk', this)">🚛 МБК</button>
       <button type="button" class="org-tab" id="tab_traektoria" onclick="switchOrg('traektoria', this)">🛰 Траектория</button>
@@ -1012,10 +1012,17 @@
           applyOrgStructure(currentOrg);
         }
 
-        // Заполнение полей
+        // Заполнение полей и предзагрузка всех месяцев в локальный кэш (0 мс при смене)
+        const workerKey = res.selectedWorker || currentUser.colName;
+        if (res.allMonthsData) {
+          for (const m in res.allMonthsData) {
+            const cKey = `${currentOrg}_${m}_${workerKey}`;
+            monthDataCache[cKey] = res.allMonthsData[m];
+          }
+        }
         if (res.data) {
           populateData(res.data);
-          const initialKey = `${res.currentMonth}_${res.selectedWorker || currentUser.colName}`;
+          const initialKey = `${currentOrg}_${res.currentMonth}_${workerKey}`;
           monthDataCache[initialKey] = res.data;
         }
 
