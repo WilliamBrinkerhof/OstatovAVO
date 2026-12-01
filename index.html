@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>Учёт остатков АВО</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
   <style>
     :root {
       --bg: var(--tg-theme-bg-color, #f4f6f8);
@@ -896,56 +897,69 @@
       <button class="submit-btn" id="submitBtn" onclick="submitData()">💾 Сохранить остатки</button>
     </div>
 
-    <!-- ЭКРАН 2: МБК / ТРАЕКТОРИЯ (Накопительный учёт, AI-разбор, прямая отправка отчёта) -->
+    <!-- ЭКРАН 2: МБК / ТРАЕКТОРИЯ (Загрузка Excel от заказчика -> Калькулятор +/- -> Выгрузка обратно) -->
     <div id="orgView" style="display: none;">
 
-      <!-- Быстрое добавление через AI или вручную -->
+      <!-- Загрузка Excel-файла от организации или ввод текстом -->
       <div class="org-panel-card">
         <div class="org-panel-title">
-          <span>✨ Добавить остатки (<span id="orgBadgeTitle">МБК</span>)</span>
-          <button type="button" class="btn-mini" onclick="toggleManualAddBox()">➕ Вручную</button>
+          <span>📂 Загрузить Excel (<span id="orgBadgeTitle">МБК</span>)</span>
+          <button type="button" class="btn-mini" onclick="toggleOrgTextTools()">✨ Текст / Вручную</button>
         </div>
 
-        <textarea id="aiRawInput" class="ai-textarea" placeholder="Вставьте список из заметок или надиктуйте голосом с клавиатуры 🎤 (например: DTM C4 wi-fi 864226089302844 1, Смарт 2421 863051067405836 б/у, Предохранитель 16)"></textarea>
-        <div style="display: flex; gap: 8px; margin-top: 8px;">
-          <button type="button" class="btn-small" style="margin-top: 0;" onclick="parseOrgInput(this)">🤖 Распознать и добавить</button>
+        <input type="file" id="orgExcelInput" accept=".xlsx,.xls,.csv" style="display: none;" onchange="handleOrgExcelUpload(this)">
+        <button type="button" class="btn-small" style="margin-top: 0; background: #0f766e; padding: 12px;" onclick="document.getElementById('orgExcelInput').click()">
+          📎 Выбрать файл Excel (.xlsx / .xls) от организации
+        </button>
+        <div style="font-size: 11px; color: var(--hint); margin-top: 6px; line-height: 1.35;">
+          Скинули таблицу? Загрузите её сюда — появятся удобные кнопки <b>+ / –</b> по каждой строке.
         </div>
 
-        <!-- Ручное добавление одной позиции -->
-        <div id="manualAddBox" style="display: none; margin-top: 12px; padding-top: 10px; border-top: 1px dashed #cbd5e1;">
-          <input type="text" id="manModel" placeholder="Модель (например: Умка 315)" style="margin-bottom: 6px; font-size: 13px;">
-          <div style="display: grid; grid-template-columns: 1.4fr 0.6fr; gap: 6px; margin-bottom: 6px;">
-            <input type="text" id="manSerial" placeholder="Серийный № / IMEI (если есть)" style="font-size: 13px;">
-            <input type="text" id="manQty" placeholder="Кол-во" value="1" style="font-size: 13px;">
+        <!-- Скрываемый блок: AI-вставка текстом или ручное добавление -->
+        <div id="orgTextToolsBox" style="display: none; margin-top: 12px; padding-top: 10px; border-top: 1px dashed #cbd5e1;">
+          <textarea id="aiRawInput" class="ai-textarea" placeholder="Вставьте список из заметок или надиктуйте голосом с клавиатуры 🎤 (например: DTM C4 wi-fi 864226089302844 1, Смарт 2421 863051067405836 б/у, Предохранитель 16)"></textarea>
+          <div style="display: flex; gap: 6px; margin-top: 8px;">
+            <button type="button" class="btn-small" style="margin-top: 0;" onclick="parseOrgInput(this)">🤖 Распознать и добавить</button>
+            <button type="button" class="btn-mini" style="white-space: nowrap;" onclick="toggleManualAddBox()">➕ Вручную</button>
           </div>
-          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 6px;">
-            <select id="manCond" style="font-size: 13px; padding: 8px;">
-              <option value="Исправное">Исправное</option>
-              <option value="Б/У">Б/У</option>
-              <option value="Брак">Брак</option>
-            </select>
-            <input type="text" id="manNote" placeholder="Примечание" style="font-size: 13px;">
+
+          <div id="manualAddBox" style="display: none; margin-top: 10px; padding-top: 10px; border-top: 1px dashed #cbd5e1;">
+            <input type="text" id="manModel" placeholder="Модель (например: Умка 315)" style="margin-bottom: 6px; font-size: 13px;">
+            <div style="display: grid; grid-template-columns: 1.4fr 0.6fr; gap: 6px; margin-bottom: 6px;">
+              <input type="text" id="manSerial" placeholder="Серийный № / IMEI (если есть)" style="font-size: 13px;">
+              <input type="text" id="manQty" placeholder="Кол-во" value="1" style="font-size: 13px;">
+            </div>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 6px;">
+              <select id="manCond" style="font-size: 13px; padding: 8px;">
+                <option value="Исправное">Исправное</option>
+                <option value="Б/У">Б/У</option>
+                <option value="Брак">Брак</option>
+              </select>
+              <input type="text" id="manNote" placeholder="Примечание" style="font-size: 13px;">
+            </div>
+            <button type="button" class="btn-small" style="background: #16a34a;" onclick="addManualOrgItem(this)">✅ Добавить строку</button>
           </div>
-          <button type="button" class="btn-small" style="background: #16a34a;" onclick="addManualOrgItem(this)">✅ Добавить строку</button>
         </div>
       </div>
 
-      <!-- Накопленные остатки за выбранный месяц -->
+      <!-- Калькулятор и Свод по позициям -->
       <div class="org-panel-card">
         <div class="org-panel-title">
-          <span>📋 Общие остатки (<span id="orgTotalCount">0 шт.</span>)</span>
-          <span style="font-size: 11px; color: var(--hint); font-weight: 600;">Общая таблица</span>
+          <span>📋 Позиции (<span id="orgTotalCount">0 шт.</span>)</span>
+          <button type="button" class="btn-mini" onclick="resetOrgToZero()">🔄 Обнулить на 0</button>
         </div>
 
         <div class="view-pills">
-          <button type="button" id="pillSummary" class="view-pill active" onclick="setOrgViewMode('summary')">📊 Свод по моделям</button>
-          <button type="button" id="pillDetail" class="view-pill" onclick="setOrgViewMode('detail')">🔢 Пономерной список</button>
+          <button type="button" id="pillDetail" class="view-pill active" onclick="setOrgViewMode('detail')">🔢 Калькулятор (+ / –)</button>
+          <button type="button" id="pillSummary" class="view-pill" onclick="setOrgViewMode('summary')">📊 Свод по моделям</button>
         </div>
 
         <div id="orgItemsContainer"></div>
+
+        <button type="button" class="submit-btn" id="orgSaveBtn" style="margin-top: 10px;" onclick="saveOrgItems(this)">💾 Сохранить остатки</button>
       </div>
 
-      <!-- Отправка готового отчёта выбранной организации -->
+      <!-- Выгрузка готового Excel и отправка отчёта -->
       <div class="org-panel-card">
         <div class="org-panel-title">
           <span>📤 Отправить отчёт</span>
@@ -955,7 +969,11 @@
           </select>
         </div>
 
-        <label for="reportCommentInput">Комментарий / подпись (добавится в начало):</label>
+        <button type="button" class="btn-small" style="margin-top: 0; margin-bottom: 10px; background: #16a34a; padding: 11px;" onclick="exportFilledOrgExcel()">
+          📥 Выгрузить / переслать заполненный Excel (.xlsx)
+        </button>
+
+        <label for="reportCommentInput">Комментарий / подпись (для отправки текстом):</label>
         <input type="text" id="reportCommentInput" value="Вот отчёт, проверяйте." oninput="refreshReportPreview()" style="font-size: 13px; margin-bottom: 6px;">
 
         <textarea id="reportPreviewText" class="report-preview" readonly></textarea>
@@ -1140,8 +1158,10 @@
 
     let currentOrg = "avo";
     let avoMode = "self"; // "self" | "warehouse" для уполномоченных монтажников
-    let orgViewMode = "summary"; // "summary" | "detail" для МБК и Траектории
+    let orgViewMode = "detail"; // "detail" (калькулятор +/-) | "summary" для МБК и Траектории
     let currentOrgItems = [];
+    let currentOrgSheetUrl = "";
+    const uploadedExcelState = {}; // Хранит исходную книгу Excel для выгрузки обратно в формат заказчика
     const monthDataCache = {};
 
     // ------------------ ПЕРЕКЛЮЧЕНИЕ ОРГАНИЗАЦИЙ И РЕЖИМОВ ------------------
@@ -1557,7 +1577,12 @@
       }
     }
 
-    // ------------------ МБК И ТРАЕКТОРИЯ (НАКОПЛЕНИЕ, AI, ОТПРАВКА) ------------------
+    // ------------------ МБК И ТРАЕКТОРИЯ (ЗАГРУЗКА EXCEL, КАЛЬКУЛЯТОР +/-, ВЫГРУЗКА) ------------------
+
+    function toggleOrgTextTools() {
+      const box = document.getElementById("orgTextToolsBox");
+      box.style.display = (box.style.display === "none") ? "block" : "none";
+    }
 
     function toggleManualAddBox() {
       const box = document.getElementById("manualAddBox");
@@ -1584,6 +1609,7 @@
         });
         if (res.status === "success") {
           currentOrgItems = res.items || [];
+          currentOrgSheetUrl = res.sheetUrl || "";
           renderOrgItems();
           refreshReportPreview();
         } else {
@@ -1593,6 +1619,369 @@
         showStatus("Ошибка загрузки списка: " + e.message, "error");
       } finally {
         hideLoader();
+      }
+    }
+
+    // Разбор одной строки текста (выделение серийника/IMEI и статуса б/у)
+    function splitModelSerialNote(rawLine) {
+      let line = String(rawLine || "").trim();
+      let condition = "Исправное";
+      if (/(б\/у|\bбу\b)/i.test(line)) {
+        condition = "Б/У";
+        line = line.replace(/(б\/у|\bбу\b)/gi, "").trim();
+      } else if (/брак|неисправ/i.test(line)) {
+        condition = "Брак";
+      }
+      let note = "";
+      const noteMatch = line.match(/(от прикуривателя|с прикуривателем|внешние антенны|wi-?fi)/i);
+      if (noteMatch) {
+        note = noteMatch[1];
+        if (/от прикуривателя/i.test(note)) line = line.replace(/от прикуривателя/gi, "").trim();
+      }
+      let serial = "б/н";
+      const macMatch = line.match(/([0-9A-F]{2}(?::[0-9A-F]{2}){5})/i);
+      const numMatch = line.match(/\b(\d{6,17})\b/);
+      if (macMatch) {
+        serial = macMatch[1];
+        line = line.replace(macMatch[1], "").trim();
+      } else if (numMatch) {
+        serial = numMatch[1];
+        line = line.replace(numMatch[1], "").trim();
+      }
+      const model = line.replace(/\s{2,}/g, " ").trim() || String(rawLine || "").trim();
+      return { model, serial, condition, note };
+    }
+
+    function guessCategory(model) {
+      const mLow = String(model || "").toLowerCase();
+      if (/умка|смарт|старт|dtm|дтм|флит|фарос|маяк/.test(mLow)) return "ГЛОНАСС/GPS терминалы";
+      if (/дут|эскорт|gicam/.test(mLow)) return "Датчики топлива (ДУТ)";
+      if (/термо|дt|\bдт\b/.test(mLow)) return "Датчики температуры";
+      if (/дод|геркон/.test(mLow)) return "Датчики открытия";
+      if (/сим|sim/.test(mLow)) return "SIM-карты";
+      if (/реле|предохр/.test(mLow)) return "Расходные материалы";
+      if (/считыв/.test(mLow)) return "Считыватели";
+      return "Оборудование";
+    }
+
+    // Загрузка файла Excel от организации (поддерживает МБК.xlsx, Траектория.xlsx и аналоги)
+    async function handleOrgExcelUpload(input) {
+      const file = input.files && input.files[0];
+      if (!file) return;
+      input.value = "";
+
+      if (typeof XLSX === "undefined") {
+        alert("Библиотека разбора Excel ещё загружается, попробуйте через пару секунд.");
+        return;
+      }
+
+      showLoader(`Чтение файла ${file.name}...`);
+      try {
+        const buffer = await file.arrayBuffer();
+        const wb = XLSX.read(buffer, { type: "array" });
+        const sheetName = wb.SheetNames[0];
+        const ws = wb.Sheets[sheetName];
+        const rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: "" });
+
+        // Ищем строку заголовков среди первых 25 строк
+        let headerRowIdx = -1;
+        let nameCol = -1, serialCol = -1, qtyCol = -1, noteCol = -1;
+
+        for (let r = 0; r < Math.min(rows.length, 25); r++) {
+          const row = rows[r].map(c => String(c || "").trim().toLowerCase());
+          const foundName = row.findIndex(c => c.includes("наименован") || c === "товар" || c.includes("модел") || c.includes("номенклатур") || c.includes("оборудован"));
+          const foundSer = row.findIndex(c => c.includes("сер.номер") || c.includes("серийн") || c.includes("imei") || c.includes("mac"));
+          const foundQty = row.findIndex(c => c.includes("остаток") || c.includes("кол-во") || c.includes("количество") || c === "кол" || c === "шт");
+
+          if (foundName !== -1 || foundSer !== -1) {
+            headerRowIdx = r;
+            nameCol = foundName !== -1 ? foundName : 0;
+            serialCol = foundSer;
+            qtyCol = foundQty;
+            noteCol = row.findIndex(c => c.includes("описан") || c.includes("примечан"));
+            break;
+          }
+        }
+
+        // Если явных заголовков нет — берём 1-ю колонку как наименование, 2-ю как остаток
+        if (headerRowIdx === -1) {
+          headerRowIdx = 0;
+          nameCol = 0;
+          qtyCol = (rows[0] && rows[0].length > 1) ? 1 : -1;
+        }
+
+        const parsedItems = [];
+        const stamp = Date.now();
+        for (let r = headerRowIdx + 1; r < rows.length; r++) {
+          const row = rows[r];
+          if (!row) continue;
+          const rawName = String(row[nameCol] || "").trim();
+          const rawSer = (serialCol !== -1) ? String(row[serialCol] || "").trim() : "";
+          if (!rawName && !rawSer) continue;
+          if (/^(итого|всего|сумма)/i.test(rawName)) continue;
+
+          let model = rawName;
+          let serial = rawSer || "б/н";
+          let condition = "Исправное";
+          let note = (noteCol !== -1) ? String(row[noteCol] || "").trim() : "";
+
+          if (serialCol === -1) {
+            const split = splitModelSerialNote(rawName);
+            model = split.model;
+            serial = split.serial;
+            condition = split.condition;
+            note = split.note || note;
+          } else {
+            if (/(б\/у|\bбу\b)/i.test(rawName)) condition = "Б/У";
+          }
+
+          let qty = 0;
+          if (qtyCol !== -1) {
+            const qRaw = row[qtyCol];
+            if (qRaw !== "" && qRaw !== null && !isNaN(qRaw)) {
+              qty = Math.max(0, Number(qRaw));
+            }
+          }
+
+          parsedItems.push({
+            id: `${currentOrg}_xl_${stamp}_${parsedItems.length}`,
+            sourceRow: r,
+            category: guessCategory(model),
+            model: model,
+            serial: serial,
+            qty: qty,
+            condition: condition,
+            note: note
+          });
+        }
+
+        if (parsedItems.length === 0) {
+          hideLoader();
+          alert("В файле не найдено ни одной позиции оборудования!");
+          return;
+        }
+
+        // Сохраняем исходную книгу в память, чтобы потом заполнить её же обратно при выгрузке
+        uploadedExcelState[currentOrg] = {
+          fileName: file.name,
+          workbookBytes: buffer,
+          sheetName: sheetName,
+          headerRowIdx: headerRowIdx,
+          qtyCol: qtyCol,
+          nameCol: nameCol,
+          serialCol: serialCol
+        };
+
+        hideLoader();
+        let mode = "replace";
+        if (currentOrgItems.length > 0) {
+          const replaceOk = confirm(
+            `В файле найдено ${parsedItems.length} поз.\n\n` +
+            `Нажмите «ОК» — ЗАМЕНИТЬ текущий список за месяц позициями из этого файла.\n` +
+            `Нажмите «Отмена» — ДОБАВИТЬ эти позиции к уже имеющимся.`
+          );
+          mode = replaceOk ? "replace" : "append";
+        }
+
+        const zeroOut = confirm(
+          `Оставить количества из файла как есть (или обнулить на «0», чтобы самим прокликать + / –)?\n\n` +
+          `«ОК» — оставить цифры из файла\n«Отмена» — выставить везде «0»`
+        );
+        if (!zeroOut) {
+          parsedItems.forEach(it => { it.qty = 0; });
+        }
+
+        const month = document.getElementById("monthSelect").value;
+        const requestedCol = (currentUser.role === "admin") ? document.getElementById("workerSelect").value : currentUser.name;
+        showLoader(`Загрузка ${parsedItems.length} поз. в таблицу...`);
+
+        const res = await apiRequest({
+          action: "import_org_items",
+          userId: currentUserId,
+          org: currentOrg,
+          month: month,
+          mode: mode,
+          requestedCol: requestedCol,
+          items: parsedItems
+        });
+
+        if (res.status === "success") {
+          currentOrgItems = res.items || [];
+          currentOrgSheetUrl = res.sheetUrl || currentOrgSheetUrl;
+          setOrgViewMode("detail");
+          refreshReportPreview();
+          showStatus(`✅ ${res.message} Нажимайте + / – и в конце нажмите «Сохранить»!`, "success");
+        } else {
+          alert("Ошибка импорта: " + res.message);
+        }
+      } catch (e) {
+        alert("Не удалось прочитать Excel: " + e.message);
+      } finally {
+        hideLoader();
+      }
+    }
+
+    function stepOrgQty(itemId, delta) {
+      const it = currentOrgItems.find(x => x.id === itemId);
+      if (!it) return;
+      it.qty = Math.max(0, (Number(it.qty) || 0) + delta);
+      const inp = document.getElementById(`org_qty_${itemId}`);
+      if (inp) inp.value = it.qty;
+      updateOrgTotalsBadge();
+      refreshReportPreview();
+    }
+
+    function setOrgItemQtyInput(itemId, valStr) {
+      const it = currentOrgItems.find(x => x.id === itemId);
+      if (!it) return;
+      const n = parseInt(valStr, 10);
+      it.qty = (!isNaN(n) && n >= 0) ? n : 0;
+      updateOrgTotalsBadge();
+      refreshReportPreview();
+    }
+
+    function resetOrgToZero() {
+      if (currentOrgItems.length === 0) return;
+      if (!confirm("Обнулить все количества на «0», чтобы заново прокликать + / –?")) return;
+      currentOrgItems.forEach(it => { it.qty = 0; });
+      renderOrgItems();
+      refreshReportPreview();
+    }
+
+    function updateOrgTotalsBadge() {
+      const q = (document.getElementById("equipSearchInput").value || "").trim().toLowerCase();
+      const filtered = currentOrgItems.filter(it => !q || `${it.model} ${it.serial} ${it.category} ${it.condition} ${it.note} ${it.worker}`.toLowerCase().includes(q));
+      const totalQty = filtered.reduce((sum, it) => sum + (Number(it.qty) || 0), 0);
+      document.getElementById("orgTotalCount").innerText = `${totalQty} шт.`;
+    }
+
+    async function saveOrgItems(btn) {
+      if (currentOrgItems.length === 0) return alert("Список пуст!");
+      const month = document.getElementById("monthSelect").value;
+      const updates = currentOrgItems.map(it => ({
+        id: it.id,
+        qty: Number(it.qty) || 0,
+        condition: it.condition
+      }));
+
+      if (btn) btn.disabled = true;
+      showLoader(`💾 Сохранение (${ORG_STRUCTURES[currentOrg]?.name || currentOrg})...`);
+      try {
+        const res = await apiRequest({
+          action: "save_org_items",
+          userId: currentUserId,
+          org: currentOrg,
+          month: month,
+          updates: updates
+        });
+        if (res.status === "success") {
+          currentOrgItems = res.items || currentOrgItems;
+          currentOrgSheetUrl = res.sheetUrl || currentOrgSheetUrl;
+          renderOrgItems();
+          refreshReportPreview();
+          showStatus(`✅ ${res.message}`, "success");
+          alert("Остатки успешно сохранены!");
+        } else {
+          alert("Ошибка сохранения: " + res.message);
+        }
+      } catch (e) {
+        alert("Ошибка сети: " + e.message);
+      } finally {
+        hideLoader();
+        if (btn) btn.disabled = false;
+      }
+    }
+
+    async function exportFilledOrgExcel() {
+      if (typeof XLSX === "undefined") {
+        if (currentOrgSheetUrl) {
+          const url = currentOrgSheetUrl.replace(/\/edit.*$/, "/export?format=xlsx");
+          if (tg && tg.openLink) tg.openLink(url); else window.open(url, "_blank");
+        }
+        return;
+      }
+
+      const orgName = ORG_STRUCTURES[currentOrg]?.name || currentOrg;
+      const month = document.getElementById("monthSelect").value || "Отчёт";
+      const fileName = `Остатки_${orgName}_${month}.xlsx`.replace(/\s+/g, "_");
+      let wb;
+
+      const tpl = uploadedExcelState[currentOrg];
+      if (tpl && tpl.workbookBytes) {
+        // Заполняем точный исходный файл заказчика, который загрузил монтажник!
+        wb = XLSX.read(tpl.workbookBytes, { type: "array" });
+        const ws = wb.Sheets[tpl.sheetName];
+        const rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: "" });
+
+        let targetQtyCol = tpl.qtyCol;
+        if (targetQtyCol === -1) {
+          // Если в файле (как в Траектории) не было колонки Остаток — добавляем её справа
+          targetQtyCol = (rows[tpl.headerRowIdx] ? rows[tpl.headerRowIdx].length : 8);
+          const hAddr = XLSX.utils.encode_cell({ r: tpl.headerRowIdx, c: targetQtyCol });
+          ws[hAddr] = { t: "s", v: "Остаток" };
+        }
+
+        // Проставляем значения из currentOrgItems по порядку/номеру строки
+        const rowsRange = XLSX.utils.decode_range(ws["!ref"] || "A1:B2");
+        let itemCursor = 0;
+        for (let r = tpl.headerRowIdx + 1; r <= rowsRange.e.r && itemCursor < currentOrgItems.length; r++) {
+          const rawN = rows[r] ? String(rows[r][tpl.nameCol] || "").trim() : "";
+          const rawS = (tpl.serialCol !== -1 && rows[r]) ? String(rows[r][tpl.serialCol] || "").trim() : "";
+          if (!rawN && !rawS) continue;
+          if (/^(итого|всего|сумма)/i.test(rawN)) continue;
+
+          const addr = XLSX.utils.encode_cell({ r: r, c: targetQtyCol });
+          ws[addr] = { t: "n", v: Number(currentOrgItems[itemCursor].qty) || 0 };
+          itemCursor++;
+        }
+        if (targetQtyCol > rowsRange.e.c) {
+          rowsRange.e.c = targetQtyCol;
+          ws["!ref"] = XLSX.utils.encode_range(rowsRange);
+        }
+      } else {
+        // Генерируем чистый Excel из текущей базы
+        const aoa = [["№", "Категория", "Наименование / Модель", "Серийный номер / IMEI", "Состояние", "Остаток", "Примечание"]];
+        currentOrgItems.forEach((it, idx) => {
+          aoa.push([idx + 1, it.category, it.model, it.serial, it.condition, Number(it.qty) || 0, it.note]);
+        });
+        wb = XLSX.utils.book_new();
+        const ws = XLSX.utils.aoa_to_sheet(aoa);
+        ws["!cols"] = [{ wch: 5 }, { wch: 22 }, { wch: 32 }, { wch: 20 }, { wch: 12 }, { wch: 10 }, { wch: 20 }];
+        XLSX.utils.book_append_sheet(wb, ws, orgName);
+      }
+
+      const outBytes = XLSX.write(wb, { bookType: "xlsx", type: "array" });
+      const blob = new Blob([outBytes], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
+      const file = new File([blob], fileName, { type: blob.type });
+
+      // 1. Пробуем системное меню "Поделиться" с файлом (работает в MAX / WhatsApp / Telegram)
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        try {
+          await navigator.share({ files: [file], title: `Остатки ${orgName} (${month})` });
+          return;
+        } catch (err) {
+          if (err && err.name === "AbortError") return;
+        }
+      }
+
+      // 2. Прямое скачивание файла в браузере
+      try {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = fileName;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 5000);
+      } catch (e) {}
+
+      // 3. Доп. ссылка через Google Таблицу (надёжно качает даже в старых Android Telegram WebView)
+      if (currentOrgSheetUrl) {
+        const exportUrl = currentOrgSheetUrl.replace(/\/edit.*$/, "/export?format=xlsx");
+        if (confirm(`Файл «${fileName}» сформирован!\nЕсли телефон не начал загрузку автоматически, открыть скачивание через системный браузер?`)) {
+          if (tg && tg.openLink) tg.openLink(exportUrl); else window.open(exportUrl, "_blank");
+        }
       }
     }
 
@@ -1672,32 +2061,8 @@
       }
     }
 
-    async function changeOrgItemQty(itemId, newQty) {
-      if (newQty < 1) return deleteOrgItem(itemId);
-      showLoader("Обновление количества...");
-      try {
-        const res = await apiRequest({
-          action: "update_org_item",
-          userId: currentUserId,
-          org: currentOrg,
-          itemId: itemId,
-          updates: { qty: newQty }
-        });
-        if (res.status === "success") {
-          const item = currentOrgItems.find(x => x.id === itemId);
-          if (item) item.qty = newQty;
-          renderOrgItems();
-          refreshReportPreview();
-        } else {
-          alert(res.message);
-        }
-      } finally {
-        hideLoader();
-      }
-    }
-
     async function deleteOrgItem(itemId) {
-      if (!confirm("Удалить эту позицию из списка?")) return;
+      if (!confirm("Удалить эту строку из списка?")) return;
       showLoader("Удаление позиции...");
       try {
         const res = await apiRequest({
@@ -1731,26 +2096,34 @@
       document.getElementById("orgTotalCount").innerText = `${totalQty} шт.`;
 
       if (filtered.length === 0) {
-        container.innerHTML = `<div style="color: var(--hint); font-size: 13px; text-align: center; padding: 14px 0;">${q ? "Ничего не найдено по запросу." : "Пока ничего не набито за этот месяц. Добавьте список выше!"}</div>`;
+        container.innerHTML = `<div style="color: var(--hint); font-size: 13px; text-align: center; padding: 14px 0;">${q ? "Ничего не найдено по запросу." : "Пока пусто. Загрузите Excel-файл выше или вставьте список!"}</div>`;
         return;
       }
 
       container.innerHTML = "";
 
       if (orgViewMode === "summary") {
-        // Группировка по модели + состоянию
+        // Группировка по модели + состоянию (только позиции с количеством > 0)
         const groups = {};
         filtered.forEach(it => {
+          const itemQty = Number(it.qty) || 0;
+          if (itemQty <= 0) return;
           const key = `${it.model}|||${it.condition}`;
           if (!groups[key]) {
             groups[key] = { model: it.model, condition: it.condition, qty: 0, serials: [], notes: new Set() };
           }
-          groups[key].qty += Number(it.qty) || 1;
+          groups[key].qty += itemQty;
           if (it.serial && it.serial !== "б/н" && it.serial !== "—") groups[key].serials.push(it.serial);
           if (it.note) groups[key].notes.add(it.note);
         });
 
-        Object.values(groups).forEach(g => {
+        const groupList = Object.values(groups);
+        if (groupList.length === 0) {
+          container.innerHTML = `<div style="color: var(--hint); font-size: 13px; text-align: center; padding: 14px 0;">Все количества сейчас на «0». Переключитесь на «Калькулятор (+ / –)» и проставьте остатки!</div>`;
+          return;
+        }
+
+        groupList.forEach(g => {
           const condBadge = g.condition === "Б/У"
             ? `<span class="badge-cond-bu">Б/У</span>`
             : (g.condition === "Брак" ? `<span class="badge-cond-defect">Брак</span>` : "");
@@ -1774,30 +2147,27 @@
           container.appendChild(card);
         });
       } else {
-        // Пономерной список с редактированием и удалением
+        // Режим Калькулятор (+ / –) по каждой позиции (показывает и 0, чтобы удобно прокликивать)
         filtered.forEach(it => {
           const condBadge = it.condition === "Б/У"
             ? `<span class="badge-cond-bu">Б/У</span>`
             : (it.condition === "Брак" ? `<span class="badge-cond-defect">Брак</span>` : "");
-          const canEdit = true; // Общая таблица: монтажники совместно ведут остатки организации
 
           const card = document.createElement("div");
           card.className = "org-item-card";
           card.innerHTML = `
-            <div class="org-item-head">
-              <div>
+            <div class="org-item-head" style="align-items: center;">
+              <div style="flex: 1; min-width: 0; padding-right: 6px;">
                 <div class="org-item-model">${escapeHtml(it.model)} ${condBadge}</div>
                 <div class="org-item-meta">
-                  №: <b>${escapeHtml(it.serial)}</b> ${it.note ? "• " + escapeHtml(it.note) : ""} • 👤 ${escapeHtml(it.worker)}
+                  ${it.serial && it.serial !== "б/н" ? `№ <b>${escapeHtml(it.serial)}</b>` : "без номера"} ${it.note ? "• " + escapeHtml(it.note) : ""}
                 </div>
               </div>
-              <div style="display: flex; align-items: center; gap: 4px;">
-                ${canEdit ? `
-                  <button type="button" class="btn-mini" onclick="changeOrgItemQty('${it.id}', ${it.qty - 1})">-</button>
-                  <b style="min-width: 20px; text-align: center;">${it.qty}</b>
-                  <button type="button" class="btn-mini" onclick="changeOrgItemQty('${it.id}', ${it.qty + 1})">+</button>
-                  <button type="button" class="btn-mini btn-mini-danger" onclick="deleteOrgItem('${it.id}')">🗑</button>
-                ` : `<b>${it.qty} шт.</b>`}
+              <div class="qty-controls">
+                <button type="button" class="btn-step" onclick="stepOrgQty('${it.id}', -1)">-</button>
+                <input type="number" min="0" class="qty-input" id="org_qty_${it.id}" value="${Number(it.qty) || 0}" oninput="setOrgItemQtyInput('${it.id}', this.value)">
+                <button type="button" class="btn-step" onclick="stepOrgQty('${it.id}', 1)">+</button>
+                <button type="button" class="btn-mini btn-mini-danger" style="height: 34px;" onclick="deleteOrgItem('${it.id}')">🗑</button>
               </div>
             </div>
           `;
@@ -1816,21 +2186,24 @@
       if (comment) lines.push(comment, "");
       lines.push(`📦 Остатки ${orgName} (${month}):`);
 
-      if (currentOrgItems.length === 0) {
-        lines.push("— позиций пока нет —");
-        return lines.join("\n");
-      }
-
       const groups = {};
       currentOrgItems.forEach(it => {
+        const q = Number(it.qty) || 0;
+        if (q <= 0) return;
         const key = `${it.model}|||${it.condition}`;
         if (!groups[key]) groups[key] = { model: it.model, condition: it.condition, qty: 0, serials: [] };
-        groups[key].qty += Number(it.qty) || 1;
+        groups[key].qty += q;
         if (it.serial && it.serial !== "б/н" && it.serial !== "—") groups[key].serials.push(it.serial);
       });
 
+      const list = Object.values(groups);
+      if (list.length === 0) {
+        lines.push("— позиций с остатком > 0 пока нет —");
+        return lines.join("\n");
+      }
+
       let total = 0;
-      Object.values(groups).forEach((g, idx) => {
+      list.forEach((g, idx) => {
         total += g.qty;
         const cond = g.condition === "Б/У" ? " (б/у)" : (g.condition === "Брак" ? " (брак)" : "");
         lines.push(`${idx + 1}. ${g.model}${cond} — ${g.qty} шт.`);
@@ -1936,14 +2309,14 @@
         body: "Если у вас включён доступ к Складу, прямо под выбором месяца появятся две кнопки: <b>«👤 Под собой»</b> и <b>«📦 За Склад»</b>.<br>• Выберите «Под собой», чтобы внести свои личные остатки.<br>• Переключите на «За Склад», чтобы ввести остатки по общему складу."
       },
       {
-        title: "🚛 Как сдавать МБК и Траекторию (можно не за один день)",
-        tags: "мбк траектория накопление черновик дозаполнить удалить изменить",
-        body: "1. Откройте вкладку <b>🚛 МБК</b> или <b>🛰 Траектория</b> и выберите месяц.<br>2. В списке <b>«Что уже набито»</b> вы сразу видите всё, что внесли в прошлые дни — ничего не пропадает.<br>3. Можно спокойно добавлять новые позиции в разные дни, поправлять количество кнопками <b>+ / –</b> или удалять лишнюю строку значком <b>🗑</b>."
+        title: "🚛 Как сдавать МБК и Траекторию через файл Excel (+ / –)",
+        tags: "мбк траектория excel эксель загрузить файл плюсик минусы сохранить выгрузить",
+        body: "1. Откройте вкладку <b>🚛 МБК</b> или <b>🛰 Траектория</b>.<br>2. Нажмите зелёную кнопку <b>«📎 Выбрать файл Excel»</b> и загрузите файл, который прислала организация.<br>3. Программа сразу превратит строки файла в удобный список с кнопками <b>+</b> и <b>–</b>.<br>4. Проставьте свои количества и нажмите <b>«💾 Сохранить остатки»</b>.<br>5. Внизу нажмите <b>«📥 Выгрузить заполненный Excel»</b> или отправьте текстом в Telegram / WhatsApp / MAX."
       },
       {
-        title: "🤖 Как быстро вставить список с номерами блоков (или надиктовать)",
-        tags: "список вставить серийник imei номер блока голос диктовка умка дтм",
-        body: "Не обязательно забивать каждый блок вручную! Просто скопируйте список из заметок (название модели, серийный номер/IMEI, количество) или надиктуйте через микрофон 🎤 на клавиатуре телефона в большое поле — и нажмите <b>«🤖 Распознать и добавить»</b>. Программа сама отделит модель от номера блока, пометит «б/у» и добавит к вашему месяцу."
+        title: "🤖 Как вставить список текстом (или надиктовать)",
+        tags: "список вставить серийник imei номер блока голос диктовка текст вручную",
+        body: "Если файла Excel под рукой нет — нажмите кнопку <b>«✨ Текст / Вручную»</b>, вставьте список из заметок (или надиктуйте через 🎤 на клавиатуре) и нажмите <b>«🤖 Распознать и добавить»</b>."
       },
       {
         title: "📤 Как отправить отчёт в Telegram, WhatsApp, MAX или на почту",
