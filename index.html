@@ -72,17 +72,28 @@
       border: 1px solid #91d5ff;
     }
 
-    .btn-gear {
-      background: #f5f5f5;
-      border: 1px solid #d9d9d9;
+    .btn-gear, .btn-help {
+      background: #eef2f7;
+      border: 1px solid #cbd5e1;
+      color: #111827 !important;
       border-radius: 8px;
-      padding: 6px 12px;
+      padding: 6px 10px;
       font-size: 13px;
       font-weight: 600;
       cursor: pointer;
       display: flex;
       align-items: center;
-      gap: 5px;
+      gap: 4px;
+    }
+    .btn-help {
+      background: #e6f7ff;
+      border-color: #91d5ff;
+      color: #0050b3 !important;
+    }
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
     }
 
     /* Блок селекторов */
@@ -228,16 +239,13 @@
       color: #111827 !important;
       outline: none;
     }
-      color: var(--text);
-      outline: none;
-    }
 
     /* Переключатель организаций (табы) */
     .org-tabs-bar {
       display: flex;
       gap: 6px;
       margin-bottom: 12px;
-      background: #eef2f5;
+      background: #e2e8f0;
       padding: 4px;
       border-radius: 12px;
     }
@@ -249,18 +257,279 @@
       border-radius: 9px;
       font-size: 13px;
       font-weight: 600;
-      color: var(--hint);
+      color: #475569;
       cursor: pointer;
       transition: all 0.2s ease;
       text-align: center;
       user-select: none;
     }
     .org-tab.active {
-      background: var(--card-bg);
-      color: var(--text);
+      background: #ffffff;
+      color: #0f172a;
       font-weight: 700;
       box-shadow: 0 2px 6px rgba(0,0,0,0.1);
     }
+
+    /* Переключатель Под собой / Склад */
+    .wh-toggle-bar {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 12px;
+      background: #fff7ed;
+      border: 1.5px solid #fed7aa;
+      padding: 4px;
+      border-radius: 12px;
+    }
+    .wh-toggle-btn {
+      flex: 1;
+      border: none;
+      background: none;
+      padding: 8px 6px;
+      border-radius: 9px;
+      font-size: 13px;
+      font-weight: 600;
+      color: #9a3412;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .wh-toggle-btn.active {
+      background: #ffffff;
+      color: #c2410c;
+      font-weight: 700;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.08);
+    }
+
+    /* Строка интерактивного поиска */
+    .search-box-wrap {
+      position: relative;
+      margin-bottom: 12px;
+    }
+    .search-input {
+      width: 100%;
+      padding: 10px 36px 10px 12px;
+      font-size: 14px;
+      font-weight: 500;
+      border-radius: 10px;
+      border: 1.5px solid #cbd5e1;
+      background: var(--card-bg);
+      color: var(--text);
+      outline: none;
+    }
+    .search-input:focus { border-color: var(--button); }
+    .search-clear-btn {
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: #e2e8f0;
+      color: #334155;
+      border: none;
+      border-radius: 50%;
+      width: 22px;
+      height: 22px;
+      font-size: 12px;
+      font-weight: bold;
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Карточки МБК / Траектория */
+    .org-panel-card {
+      background: var(--card-bg);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 14px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+      border: 1px solid rgba(148, 163, 184, 0.35);
+    }
+    .org-panel-title {
+      font-size: 15px;
+      font-weight: 800;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .ai-textarea {
+      width: 100%;
+      min-height: 92px;
+      padding: 10px;
+      border-radius: 10px;
+      border: 1.5px solid #cbd5e1;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 13px;
+      font-family: inherit;
+      resize: vertical;
+      outline: none;
+    }
+    .ai-textarea:focus { border-color: var(--button); }
+    .view-pills {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .view-pill {
+      flex: 1;
+      padding: 7px 8px;
+      font-size: 12px;
+      font-weight: 700;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: #334155;
+      cursor: pointer;
+    }
+    .view-pill.active {
+      background: #1e293b;
+      color: #ffffff;
+      border-color: #1e293b;
+    }
+    .org-item-card {
+      background: #f8fafc;
+      color: #0f172a !important;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 10px;
+      margin-bottom: 8px;
+    }
+    .org-item-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+    .org-item-model {
+      font-weight: 700;
+      font-size: 14px;
+      color: #0f172a !important;
+    }
+    .org-item-meta {
+      font-size: 12px;
+      color: #475569 !important;
+      margin-top: 3px;
+      word-break: break-word;
+    }
+    .serial-chip {
+      display: inline-block;
+      background: #e2e8f0;
+      color: #1e293b !important;
+      padding: 2px 6px;
+      border-radius: 5px;
+      font-size: 11px;
+      font-family: monospace;
+      margin: 2px 3px 0 0;
+    }
+    .badge-cond-bu {
+      background: #fff7ed;
+      color: #c2410c;
+      border: 1px solid #fdba74;
+      padding: 1px 6px;
+      border-radius: 5px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .badge-cond-defect {
+      background: #fef2f2;
+      color: #b91c1c;
+      border: 1px solid #fca5a5;
+      padding: 1px 6px;
+      border-radius: 5px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .btn-mini {
+      padding: 4px 8px;
+      font-size: 12px;
+      font-weight: 600;
+      border-radius: 6px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #1e293b;
+      cursor: pointer;
+    }
+    .btn-mini-danger {
+      background: #fef2f2;
+      color: #dc2626;
+      border-color: #fecaca;
+    }
+    .share-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .btn-share {
+      padding: 11px 8px;
+      border-radius: 10px;
+      border: none;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+    }
+    .btn-tg { background: #229ED9; }
+    .btn-wa { background: #25D366; }
+    .btn-max { background: #6366f1; }
+    .btn-copy { background: #475569; }
+    .report-preview {
+      width: 100%;
+      min-height: 110px;
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px dashed #94a3b8;
+      background: #f8fafc;
+      color: #0f172a !important;
+      font-size: 12px;
+      font-family: -apple-system, BlinkMacSystemFont, monospace;
+      resize: vertical;
+      margin-top: 8px;
+    }
+
+    /* Карточки справки */
+    .help-card {
+      background: #f8fafc;
+      color: #0f172a !important;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+    .help-card-title {
+      font-size: 14px;
+      font-weight: 800;
+      color: #0f172a !important;
+      margin-bottom: 5px;
+    }
+    .help-card-body {
+      font-size: 13px;
+      line-height: 1.45;
+      color: #334155 !important;
+    }
+    .help-highlight {
+      background: #fef08a;
+      color: #111827;
+      padding: 0 2px;
+      border-radius: 3px;
+    }
+    .btn-perm-toggle {
+      padding: 4px 8px;
+      font-size: 11px;
+      font-weight: 700;
+      border-radius: 6px;
+      cursor: pointer;
+      border: 1px solid #cbd5e1;
+    }
+    .btn-perm-on { background: #dcfce7; color: #166534; border-color: #86efac; }
+    .btn-perm-off { background: #f1f5f9; color: #64748b; border-color: #cbd5e1; }
+
 
     /* Список пользователей в админке */
     .user-item-row {
@@ -566,12 +835,13 @@
         <span id="userName">Alex</span>
         <span id="userRoleBadge" class="badge-role">Администратор</span>
       </div>
-      <button id="adminGearBtn" class="btn-gear" onclick="openAdminModal()">
-        ⚙️ Настройки
-      </button>
+      <div class="top-actions">
+        <button type="button" id="helpBtn" class="btn-help" onclick="openHelpModal()">❓ Справка</button>
+        <button type="button" id="adminGearBtn" class="btn-gear" onclick="openAdminModal()" style="display: none;">⚙️ Настройки</button>
+      </div>
     </div>
 
-    <!-- Вкладки организаций (скрыты для мастеров, приложение чисто под АВО) -->
+    <!-- Вкладки организаций (видны админу и монтажникам; для Склада скрыты) -->
     <div class="org-tabs-bar" id="orgTabsBar" style="display: none;">
       <button type="button" class="org-tab active" id="tab_avo" onclick="switchOrg('avo', this)">🏢 АВО</button>
       <button type="button" class="org-tab" id="tab_mbk" onclick="switchOrg('mbk', this)">🚛 МБК</button>
@@ -594,25 +864,140 @@
       </div>
     </div>
 
-    <!-- Блок 1. Комплекты (исправное оборудование) — Выделен зелёным -->
-    <div class="section-card main-section">
-      <div class="section-title">📦 Комплекты (исправное оборудование)</div>
-      <div id="mainItems"></div>
+    <!-- Переключатель "Под собой / За Склад" в АВО для уполномоченных монтажников -->
+    <div id="warehouseToggleBar" class="wh-toggle-bar" style="display: none;">
+      <button type="button" id="btnModeSelf" class="wh-toggle-btn active" onclick="setAvoMode('self')">👤 Мои остатки</button>
+      <button type="button" id="btnModeWh" class="wh-toggle-btn" onclick="setAvoMode('warehouse')">📦 За Склад</button>
     </div>
 
-    <!-- Блок 2. БРАК — Выделен красным -->
-    <div class="section-card defect-section">
-      <div class="section-title">⚠️ БРАК (ВНИМАНИЕ)</div>
-      <div id="defectItems"></div>
+    <!-- Интерактивный поиск по позициям и номерам блоков -->
+    <div class="search-box-wrap">
+      <input type="text" id="equipSearchInput" class="search-input" placeholder="🔍 Быстрый поиск по названию или номеру блока..." oninput="onEquipmentSearch(this.value)">
+      <button type="button" id="equipSearchClear" class="search-clear-btn" onclick="clearEquipmentSearch()">✕</button>
     </div>
 
-    <!-- Блок 3. Демонтаж — Выделен янтарным -->
-    <div class="section-card dismantle-section">
-      <div class="section-title">🔧 Демонтаж</div>
-      <div id="dismantleItems"></div>
+    <!-- ЭКРАН 1: АВО (Классический быстрый калькулятор) -->
+    <div id="avoView">
+      <div class="section-card main-section" id="avoMainSection">
+        <div class="section-title">📦 Комплекты (исправное оборудование)</div>
+        <div id="mainItems"></div>
+      </div>
+
+      <div class="section-card defect-section" id="avoDefectSection">
+        <div class="section-title">⚠️ БРАК (ВНИМАНИЕ)</div>
+        <div id="defectItems"></div>
+      </div>
+
+      <div class="section-card dismantle-section" id="avoDismantleSection">
+        <div class="section-title">🔧 Демонтаж</div>
+        <div id="dismantleItems"></div>
+      </div>
+
+      <button class="submit-btn" id="submitBtn" onclick="submitData()">💾 Сохранить остатки</button>
     </div>
 
-    <button class="submit-btn" id="submitBtn" onclick="submitData()">💾 Сохранить остатки</button>
+    <!-- ЭКРАН 2: МБК / ТРАЕКТОРИЯ (Накопительный учёт, AI-разбор, прямая отправка отчёта) -->
+    <div id="orgView" style="display: none;">
+
+      <!-- Быстрое добавление через AI или вручную -->
+      <div class="org-panel-card">
+        <div class="org-panel-title">
+          <span>✨ Добавить остатки (<span id="orgBadgeTitle">МБК</span>)</span>
+          <button type="button" class="btn-mini" onclick="toggleManualAddBox()">➕ Вручную</button>
+        </div>
+
+        <textarea id="aiRawInput" class="ai-textarea" placeholder="Вставьте список из заметок или надиктуйте голосом с клавиатуры 🎤 (например: DTM C4 wi-fi 864226089302844 1, Смарт 2421 863051067405836 б/у, Предохранитель 16)"></textarea>
+        <div style="display: flex; gap: 8px; margin-top: 8px;">
+          <button type="button" class="btn-small" style="margin-top: 0;" onclick="parseOrgInput(this)">🤖 Распознать и добавить</button>
+        </div>
+
+        <!-- Ручное добавление одной позиции -->
+        <div id="manualAddBox" style="display: none; margin-top: 12px; padding-top: 10px; border-top: 1px dashed #cbd5e1;">
+          <input type="text" id="manModel" placeholder="Модель (например: Умка 315)" style="margin-bottom: 6px; font-size: 13px;">
+          <div style="display: grid; grid-template-columns: 1.4fr 0.6fr; gap: 6px; margin-bottom: 6px;">
+            <input type="text" id="manSerial" placeholder="Серийный № / IMEI (если есть)" style="font-size: 13px;">
+            <input type="text" id="manQty" placeholder="Кол-во" value="1" style="font-size: 13px;">
+          </div>
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 6px;">
+            <select id="manCond" style="font-size: 13px; padding: 8px;">
+              <option value="Исправное">Исправное</option>
+              <option value="Б/У">Б/У</option>
+              <option value="Брак">Брак</option>
+            </select>
+            <input type="text" id="manNote" placeholder="Примечание" style="font-size: 13px;">
+          </div>
+          <button type="button" class="btn-small" style="background: #16a34a;" onclick="addManualOrgItem(this)">✅ Добавить строку</button>
+        </div>
+      </div>
+
+      <!-- Накопленные остатки за выбранный месяц -->
+      <div class="org-panel-card">
+        <div class="org-panel-title">
+          <span>📋 Что уже набито (<span id="orgTotalCount">0 шт.</span>)</span>
+          <label style="display: flex; align-items: center; gap: 4px; font-size: 11px; text-transform: none; margin: 0; font-weight: 600;">
+            <input type="checkbox" id="orgShowAllChk" onchange="loadOrgItems()"> Все в орг.
+          </label>
+        </div>
+
+        <div class="view-pills">
+          <button type="button" id="pillSummary" class="view-pill active" onclick="setOrgViewMode('summary')">📊 Свод по моделям</button>
+          <button type="button" id="pillDetail" class="view-pill" onclick="setOrgViewMode('detail')">🔢 Пономерной список</button>
+        </div>
+
+        <div id="orgItemsContainer"></div>
+      </div>
+
+      <!-- Отправка готового отчёта выбранной организации -->
+      <div class="org-panel-card">
+        <div class="org-panel-title">
+          <span>📤 Отправить отчёт</span>
+          <select id="reportDetailMode" style="width: auto; font-size: 11px; padding: 4px 6px;" onchange="refreshReportPreview()">
+            <option value="with_serials">С номерами блоков</option>
+            <option value="summary_only">Только свод (кол-во)</option>
+          </select>
+        </div>
+
+        <label for="reportCommentInput">Комментарий / подпись (добавится в начало):</label>
+        <input type="text" id="reportCommentInput" value="Вот отчёт, проверяйте." oninput="refreshReportPreview()" style="font-size: 13px; margin-bottom: 6px;">
+
+        <textarea id="reportPreviewText" class="report-preview" readonly></textarea>
+
+        <div class="share-grid">
+          <button type="button" class="btn-share btn-tg" onclick="shareReport('telegram')">✈️ Telegram</button>
+          <button type="button" class="btn-share btn-wa" onclick="shareReport('whatsapp')">💬 WhatsApp</button>
+          <button type="button" class="btn-share btn-max" onclick="shareReport('max')">📱 MAX / Другое</button>
+          <button type="button" class="btn-share btn-copy" onclick="shareReport('copy')">📋 Скопировать</button>
+        </div>
+
+        <!-- Опциональная отправка на почту -->
+        <div style="margin-top: 10px; border-top: 1px dashed #cbd5e1; padding-top: 8px;">
+          <button type="button" class="btn-mini" style="width: 100%; padding: 7px;" onclick="toggleOrgEmailBox()">📧 Отправить Excel на почту (опционально)</button>
+          <div id="orgEmailBox" style="display: none; margin-top: 8px;">
+            <div style="display: flex; gap: 6px;">
+              <input type="email" id="orgEmailInput" placeholder="Email получателя" style="font-size: 13px;">
+              <button type="button" class="btn-small" style="width: auto; margin: 0; white-space: nowrap;" onclick="sendOrgEmail(this)">Отправить</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Модальное окно Справки с интерактивным поиском -->
+  <div id="helpModal" class="modal-overlay">
+    <div class="modal-content">
+      <div class="modal-header">
+        <div class="modal-title">❓ Справка по работе</div>
+        <button class="modal-close" onclick="closeHelpModal()">✕</button>
+      </div>
+
+      <div class="search-box-wrap">
+        <input type="text" id="helpSearchInput" class="search-input" placeholder="🔍 Поиск ответа: склад, ватсап, серийник, удалить..." oninput="filterHelpTopics(this.value)">
+      </div>
+
+      <div id="helpTopicsList"></div>
+    </div>
   </div>
 
   <!-- Модальное окно панели администратора (только для Alex) -->
@@ -626,24 +1011,27 @@
       <!-- 0. Заявки на доступ -->
       <div id="pendingRequestsCard" class="admin-card" style="display: none; background: #fffbe6; border: 1px solid #ffe58f;">
         <div class="admin-card-title" style="color: #d46b08;">🔔 Заявки на доступ (<span id="pendingCount">0</span>)</div>
-        <div id="pendingRequestsList" style="max-height: 180px; overflow-y: auto;">
-          <!-- Заполняется динамически -->
-        </div>
+        <div id="pendingRequestsList" style="max-height: 180px; overflow-y: auto;"></div>
+      </div>
+
+      <!-- 0.1 Таблицы на Google Диске и Общий СВОД -->
+      <div class="admin-card">
+        <div class="admin-card-title">📊 Таблицы на Google Диске и СВОД</div>
+        <div id="orgLinksList" style="font-size: 13px; margin-bottom: 8px; line-height: 1.7;">Загрузка ссылок...</div>
+        <button class="btn-small" style="background: #0f766e;" onclick="adminRebuildSvod(this)">🔄 Обновить общий СВОД</button>
       </div>
 
       <!-- 1. Создание нового месяца -->
       <div class="admin-card">
-        <div class="admin-card-title">📅 Создать новый месяц</div>
-        <input type="text" id="newMonthInput" placeholder="Например: январь 27">
+        <div class="admin-card-title">📅 Создать новый месяц (АВО)</div>
+        <input type="text" id="newMonthInput" placeholder="Например: февраль 27">
         <button class="btn-small" onclick="adminCreateMonth(this)">➕ Создать чистый лист</button>
       </div>
 
       <!-- 2. Видимость месяцев в Telegram -->
       <div class="admin-card">
         <div class="admin-card-title">📁 Видимость месяцев в Telegram</div>
-        <div id="monthsVisibilityList" style="max-height: 150px; overflow-y: auto;">
-          <!-- Заполняется динамически -->
-        </div>
+        <div id="monthsVisibilityList" style="max-height: 150px; overflow-y: auto;"></div>
       </div>
 
       <!-- 3. Добавление пользователя -->
@@ -652,24 +1040,39 @@
         <input type="text" id="newUserId" placeholder="Telegram ID (например: 123456789)" style="margin-bottom: 8px;">
         <input type="text" id="newUserName" placeholder="Имя сотрудника (Вася, Петя...)" style="margin-bottom: 8px;">
         <label style="margin-bottom: 4px;">Тип доступа:</label>
-        <select id="newUserType" style="margin-bottom: 8px;">
-          <option value="installer">👤 Новый установщик (своя колонка в таблице)</option>
-          <option value="warehouse">🏢 Сотрудник склада (общая колонка «Склад»)</option>
+        <select id="newUserType" style="margin-bottom: 8px;" onchange="toggleNewUserWhOption()">
+          <option value="installer">👤 Монтажник (АВО + МБК + Траектория)</option>
+          <option value="warehouse">🏢 Сотрудник склада (только АВО Склад)</option>
         </select>
+        <label id="newUserWhLabel" style="display: flex; align-items: center; gap: 6px; font-weight: 600; text-transform: none; margin-bottom: 8px; color: var(--text);">
+          <input type="checkbox" id="newUserCanWh"> Разрешить вводить за «Склад» (в АВО)
+        </label>
         <button class="btn-small" onclick="adminAddUser(this)">➕ Добавить доступ</button>
       </div>
 
-      <!-- 3.1. Зарегистрированные пользователи с возможностью удаления -->
+      <!-- 3.1. Зарегистрированные пользователи и права на Склад -->
       <div class="admin-card">
-        <div class="admin-card-title">👥 Зарегистрированные пользователи</div>
-        <div id="usersListContainer" style="max-height: 180px; overflow-y: auto;">
-          <!-- Заполняется динамически -->
-        </div>
+        <div class="admin-card-title">🔐 Пользователи и права на «Склад»</div>
+        <div id="usersListContainer" style="max-height: 220px; overflow-y: auto;"></div>
+      </div>
+
+      <!-- 3.2 Настройка AI-помощника (Gemini 3.5 Flash Lite) -->
+      <div class="admin-card">
+        <div class="admin-card-title">🤖 AI-парсер (Gemini 3.5 Flash Lite)</div>
+        <div id="aiStatusText" style="font-size: 12px; margin-bottom: 8px; color: var(--hint);">Проверка статуса...</div>
+        <input type="text" id="geminiKeyInput" placeholder="Вставьте новый API ключ (AQ...)" style="margin-bottom: 6px; font-size: 13px;">
+        <button class="btn-small" style="background: #4f46e5;" onclick="adminSaveAiKey(this)">🔑 Сохранить ключ в закрытое хранилище</button>
       </div>
 
       <!-- 4. Отправка отчёта на почту -->
       <div class="admin-card">
-        <div class="admin-card-title">📧 Отправить отчёт на почту</div>
+        <div class="admin-card-title">📧 Отправить таблицу на почту</div>
+        <select id="emailOrgSelect" style="margin-bottom: 8px; font-size: 13px;">
+          <option value="avo">🏢 Остатки АВО</option>
+          <option value="mbk">🚛 Остатки МБК</option>
+          <option value="traektoria">🛰 Остатки Траектория</option>
+          <option value="svod">📊 Общий СВОД (Все организации)</option>
+        </select>
         <input type="email" id="emailInput" placeholder="Ваш email для отчёта" value="8797alex@gmail.com" style="margin-bottom: 8px;">
         <div style="display: flex; flex-direction: column; gap: 6px; margin-top: 4px;">
           <label style="display: flex; align-items: center; gap: 6px; font-weight: normal; text-transform: none;">
@@ -697,7 +1100,7 @@
     let currentUser = null;
     let serverInitData = null;
 
-    // Структура оборудования по организациям
+    // Структура оборудования по умолчанию для АВО
     const ORG_STRUCTURES = {
       avo: {
         name: "АВО",
@@ -733,61 +1136,89 @@
           "Аво (Пальмира) Уровень"
         ]
       },
-      mbk: {
-        name: "МБК",
-        main: [
-          "Умка 302",
-          "Умка 315",
-          "Реле",
-          "Предохранитель",
-          "Датчик температуры",
-          "12в синие",
-          "Фарос красные",
-          "Маяк магнит",
-          "Маяк мини",
-          "Маяк мини с магнитом"
-        ],
-        defect: [
-          "Маяк бу"
-        ],
-        dismantle: [
-          "Умка 302",
-          "Умка 315",
-          "Реле"
-        ]
-      },
-      traektoria: {
-        name: "Траектория",
-        main: [
-          "Умка 315",
-          "ДУТ BLE"
-        ],
-        defect: [
-          "ДУТ BLE (неисправен)",
-          "Умка 315 (неисправен)"
-        ],
-        dismantle: [
-          "Умка 315",
-          "ДУТ BLE"
-        ]
-      }
+      mbk: { name: "МБК" },
+      traektoria: { name: "Траектория" }
     };
 
     let currentOrg = "avo";
+    let avoMode = "self"; // "self" | "warehouse" для уполномоченных монтажников
+    let orgViewMode = "summary"; // "summary" | "detail" для МБК и Траектории
+    let currentOrgItems = [];
+    const monthDataCache = {};
+
+    // ------------------ ПЕРЕКЛЮЧЕНИЕ ОРГАНИЗАЦИЙ И РЕЖИМОВ ------------------
 
     function switchOrg(orgKey, btn) {
+      if (currentUser && currentUser.allowedOrgs && !currentUser.allowedOrgs.includes(orgKey)) {
+        alert("У вас нет доступа к этой организации.");
+        return;
+      }
       if (currentOrg === orgKey) return;
       currentOrg = orgKey;
 
       document.querySelectorAll(".org-tab").forEach(t => t.classList.remove("active"));
       if (btn) btn.classList.add("active");
 
-      applyOrgStructure(orgKey);
+      const isAvo = (orgKey === "avo");
+      document.getElementById("avoView").style.display = isAvo ? "block" : "none";
+      document.getElementById("orgView").style.display = isAvo ? "none" : "block";
+
+      // Переключатель "Под собой / За Склад" показывается только в АВО
+      updateWarehouseToggleVisibility();
+
+      if (isAvo) {
+        onMonthOrWorkerChange();
+      } else {
+        document.getElementById("orgBadgeTitle").innerText = ORG_STRUCTURES[orgKey]?.name || orgKey;
+        const m = document.getElementById("monthSelect").value || "Ноябрь";
+        document.getElementById("reportCommentInput").value = `Вот отчёт за ${m.toLowerCase()}, проверяйте.`;
+        loadOrgItems();
+      }
+      onEquipmentSearch(document.getElementById("equipSearchInput").value);
+    }
+
+    function updateWarehouseToggleVisibility() {
+      const bar = document.getElementById("warehouseToggleBar");
+      if (!bar || !currentUser) return;
+      const show = (currentOrg === "avo")
+        && (currentUser.role !== "admin")
+        && (currentUser.role !== "warehouse")
+        && Boolean(currentUser.canWarehouse);
+      bar.style.display = show ? "flex" : "none";
+      if (show) {
+        document.getElementById("btnModeSelf").innerText = `👤 Под собой (${currentUser.colName})`;
+      }
+    }
+
+    function setAvoMode(mode) {
+      if (avoMode === mode) return;
+      avoMode = mode;
+      document.getElementById("btnModeSelf").classList.toggle("active", mode === "self");
+      document.getElementById("btnModeWh").classList.toggle("active", mode === "warehouse");
+      const targetName = (mode === "warehouse") ? "Склад" : (currentUser?.colName || "");
+      document.getElementById("submitBtn").innerText = `💾 Сохранить остатки (${targetName})`;
+      document.getElementById("userRoleBadge").innerText = (mode === "warehouse")
+        ? "Режим: Склад"
+        : `Колонка: ${currentUser?.colName}`;
       onMonthOrWorkerChange();
     }
 
+    function getActiveAvoWorkerCol() {
+      if (!currentUser) return "Саша";
+      if (currentUser.role === "admin") {
+        return document.getElementById("workerSelect").value;
+      }
+      if (currentUser.canWarehouse && avoMode === "warehouse") {
+        return "Склад";
+      }
+      return currentUser.colName;
+    }
+
+    // ------------------ ОТРИСОВКА АВО ------------------
+
     function applyOrgStructure(orgKey) {
       const org = ORG_STRUCTURES[orgKey] || ORG_STRUCTURES.avo;
+      if (!org.main) return;
       renderSection(org.main, "mainItems", "main");
       renderSection(org.defect, "defectItems", "defect");
       renderSection(org.dismantle, "dismantleItems", "dismantle");
@@ -800,11 +1231,12 @@
         const id = `${sectionKey}_${index}`;
         const row = document.createElement("div");
         row.className = "item-row";
+        row.setAttribute("data-search", item.toLowerCase());
         row.innerHTML = `
-          <div class="item-name">${item}</div>
+          <div class="item-name">${escapeHtml(item)}</div>
           <div class="qty-controls">
             <button type="button" class="btn-step" onclick="changeQty('${id}', -1)">-</button>
-            <input type="number" min="0" placeholder="0" class="qty-input" id="${id}" data-section="${sectionKey}" data-name="${item}">
+            <input type="number" min="0" placeholder="0" class="qty-input" id="${id}" data-section="${sectionKey}" data-name="${escapeAttr(item)}">
             <button type="button" class="btn-step" onclick="changeQty('${id}', 1)">+</button>
           </div>
         `;
@@ -821,6 +1253,43 @@
 
     applyOrgStructure("avo");
 
+    // ------------------ ИНТЕРАКТИВНЫЙ ПОИСК ------------------
+
+    function onEquipmentSearch(query) {
+      const q = String(query || "").trim().toLowerCase();
+      const clearBtn = document.getElementById("equipSearchClear");
+      if (clearBtn) clearBtn.style.display = q ? "flex" : "none";
+
+      if (currentOrg === "avo") {
+        const sections = [
+          { wrap: "avoMainSection", list: "mainItems" },
+          { wrap: "avoDefectSection", list: "defectItems" },
+          { wrap: "avoDismantleSection", list: "dismantleItems" }
+        ];
+        sections.forEach(sec => {
+          const rows = document.querySelectorAll(`#${sec.list} .item-row`);
+          let visibleCount = 0;
+          rows.forEach(r => {
+            const txt = r.getAttribute("data-search") || "";
+            const match = !q || txt.includes(q);
+            r.style.display = match ? "flex" : "none";
+            if (match) visibleCount++;
+          });
+          document.getElementById(sec.wrap).style.display = visibleCount > 0 ? "block" : "none";
+        });
+      } else {
+        renderOrgItems();
+      }
+    }
+
+    function clearEquipmentSearch() {
+      const inp = document.getElementById("equipSearchInput");
+      inp.value = "";
+      onEquipmentSearch("");
+    }
+
+    // ------------------ СПИННЕР И API ------------------
+
     const BRAILLE_FRAMES = ["⠋", "⠙", "⠹", "⠸", "⠼", "⠴", "⠦", "⠧"];
     let spinnerInterval = null;
     let frameIndex = 0;
@@ -829,19 +1298,14 @@
       const overlay = document.getElementById("loadingOverlay");
       const spinnerText = document.getElementById("spinnerText");
       const brailleSpinner = document.getElementById("brailleSpinner");
-
       spinnerText.innerText = text || "Загрузка остатков...";
       overlay.style.display = "flex";
-
       if (spinnerInterval) clearInterval(spinnerInterval);
       frameIndex = 0;
       if (brailleSpinner) brailleSpinner.innerText = BRAILLE_FRAMES[0];
-
       spinnerInterval = setInterval(() => {
         frameIndex = (frameIndex + 1) % BRAILLE_FRAMES.length;
-        if (brailleSpinner) {
-          brailleSpinner.innerText = BRAILLE_FRAMES[frameIndex];
-        }
+        if (brailleSpinner) brailleSpinner.innerText = BRAILLE_FRAMES[frameIndex];
       }, 90);
     }
 
@@ -872,62 +1336,22 @@
       return await res.json();
     }
 
-    // Кэш загруженных месяцев для мгновенного переключения (0 мс)
-    const monthDataCache = {};
+    function escapeHtml(s) {
+      return String(s || "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[c]));
+    }
+    function escapeAttr(s) { return escapeHtml(s); }
 
     function copyDeniedId() {
       const idText = document.getElementById("deniedIdText").innerText;
       if (navigator.clipboard) {
-        navigator.clipboard.writeText(idText).then(() => {
-          alert("ID скопирован: " + idText);
-        }).catch(() => {
-          alert("Ваш ID: " + idText);
-        });
+        navigator.clipboard.writeText(idText).then(() => alert("ID скопирован: " + idText)).catch(() => alert("Ваш ID: " + idText));
       } else {
         alert("Ваш ID: " + idText);
       }
     }
 
-    function renderPendingRequests(requests) {
-      const card = document.getElementById("pendingRequestsCard");
-      const list = document.getElementById("pendingRequestsList");
-      const count = document.getElementById("pendingCount");
-      if (!card || !list) return;
+    // ------------------ ИНИЦИАЛИЗАЦИЯ ------------------
 
-      if (!requests || requests.length === 0) {
-        card.style.display = "none";
-        return;
-      }
-
-      card.style.display = "block";
-      count.innerText = requests.length;
-      list.innerHTML = "";
-
-      requests.forEach(r => {
-        const item = document.createElement("div");
-        item.style.cssText = "display: flex; justify-content: space-between; align-items: center; padding: 6px 0; border-bottom: 1px dashed #ffd591; font-size: 13px;";
-        item.innerHTML = `
-          <div>
-            <b>${r.name}</b> <span style="color: #8c8c8c;">(${r.id})</span>
-          </div>
-          <div style="display: flex; gap: 4px;">
-            <button class="btn-small" style="padding: 4px 8px; font-size: 11px;" onclick="approveRequest('${r.id}', '${r.name}', 'installer', this)">+ Мастер</button>
-            <button class="btn-small" style="padding: 4px 8px; font-size: 11px; background: #52c41a;" onclick="approveRequest('${r.id}', '${r.name}', 'warehouse', this)">+ Склад</button>
-          </div>
-        `;
-        list.appendChild(item);
-      });
-    }
-
-    async function approveRequest(id, name, type, btn) {
-      if (btn) { btn.disabled = true; btn.innerText = "⏳..."; }
-      document.getElementById("newUserId").value = id;
-      document.getElementById("newUserName").value = name;
-      document.getElementById("newUserType").value = type;
-      await adminAddUser(btn);
-    }
-
-    // Инициализация при запуске
     async function initApp() {
       showLoader("Загрузка остатков из таблицы...");
       try {
@@ -949,13 +1373,7 @@
           const msgText = encodeURIComponent(`Здравствуйте! Прошу предоставить доступ к системе учёта остатков:\n👤 Имя: ${deniedName} ${deniedUsername}\n🆔 Telegram ID: ${deniedId}`);
           document.getElementById("btnContactAdmin").href = `https://t.me/BigMamGlobal?text=${msgText}`;
 
-          apiRequest({
-            action: "request_access",
-            userId: deniedId,
-            name: deniedName,
-            username: deniedUsername
-          }).catch(() => {});
-
+          apiRequest({ action: "request_access", userId: deniedId, name: deniedName, username: deniedUsername }).catch(() => {});
           return;
         }
 
@@ -963,10 +1381,16 @@
         document.getElementById("statusBanner").style.display = "none";
         document.getElementById("accessDeniedScreen").style.display = "none";
         document.getElementById("mainApp").style.display = "block";
-
         document.getElementById("userName").innerText = currentUser.name;
 
-        // Настройка селектора сотрудников
+        // Вкладки АВО | МБК | Траектория — только админу и монтажникам (Складу скрыты!)
+        const allowed = currentUser.allowedOrgs || ["avo"];
+        const showOrgTabs = allowed.length > 1;
+        document.getElementById("orgTabsBar").style.display = showOrgTabs ? "flex" : "none";
+        document.getElementById("tab_mbk").style.display = allowed.includes("mbk") ? "block" : "none";
+        document.getElementById("tab_traektoria").style.display = allowed.includes("traektoria") ? "block" : "none";
+
+        // Селектор сотрудников (для админа)
         const workerSelect = document.getElementById("workerSelect");
         if (res.availableCols && res.availableCols.length > 0) {
           workerSelect.innerHTML = "";
@@ -984,48 +1408,44 @@
           document.getElementById("adminGearBtn").style.display = "flex";
           document.getElementById("workerSelectWrapper").style.display = "flex";
           document.getElementById("selectorsBox").className = "selectors-card";
-          renderMonthsVisibility(res.allMonths, res.hiddenMonths);
-          if (res.pendingRequests) {
-            renderPendingRequests(res.pendingRequests);
-          }
-          if (res.settings && res.settings.users) {
-            renderUsersList(res.settings.users);
-          }
+          renderAdminPanelData(res);
         } else {
           document.getElementById("userRoleBadge").innerText = `Колонка: ${currentUser.colName}`;
           document.getElementById("adminGearBtn").style.display = "none";
           document.getElementById("workerSelectWrapper").style.display = "none";
           document.getElementById("selectorsBox").className = "selectors-card single";
+          document.getElementById("submitBtn").innerText = `💾 Сохранить остатки (${currentUser.colName})`;
         }
 
-        // Заполнение списка месяцев с автовыбором текущего
+        updateWarehouseToggleVisibility();
+
         if (res.months && res.months.length > 0) {
           populateMonths(res.months, res.currentMonth);
         }
 
-        // Если сервер прислал динамическую структуру из таблицы — применяем её!
         if (res.structure) {
-          if (!ORG_STRUCTURES[currentOrg]) ORG_STRUCTURES[currentOrg] = { name: "Организация" };
-          if (res.structure.main && res.structure.main.length > 0) ORG_STRUCTURES[currentOrg].main = res.structure.main;
-          if (res.structure.defect && res.structure.defect.length > 0) ORG_STRUCTURES[currentOrg].defect = res.structure.defect;
-          if (res.structure.dismantle && res.structure.dismantle.length > 0) ORG_STRUCTURES[currentOrg].dismantle = res.structure.dismantle;
-          applyOrgStructure(currentOrg);
+          if (res.structure.main?.length > 0) ORG_STRUCTURES.avo.main = res.structure.main;
+          if (res.structure.defect?.length > 0) ORG_STRUCTURES.avo.defect = res.structure.defect;
+          if (res.structure.dismantle?.length > 0) ORG_STRUCTURES.avo.dismantle = res.structure.dismantle;
+          applyOrgStructure("avo");
         }
 
-        // Заполнение полей и предзагрузка всех месяцев в локальный кэш (0 мс при смене)
+        // Предзагрузка кэша (0 мс для переключения месяцев и режима Склад)
         const workerKey = res.selectedWorker || currentUser.colName;
         if (res.allMonthsData) {
           for (const m in res.allMonthsData) {
-            const cKey = `${currentOrg}_${m}_${workerKey}`;
-            monthDataCache[cKey] = res.allMonthsData[m];
+            monthDataCache[`avo_${m}_${workerKey}`] = res.allMonthsData[m];
+          }
+        }
+        if (res.warehouseMonthsData) {
+          for (const m in res.warehouseMonthsData) {
+            monthDataCache[`avo_${m}_Склад`] = res.warehouseMonthsData[m];
           }
         }
         if (res.data) {
           populateData(res.data);
-          const initialKey = `${currentOrg}_${res.currentMonth}_${workerKey}`;
-          monthDataCache[initialKey] = res.data;
+          monthDataCache[`avo_${res.currentMonth}_${workerKey}`] = res.data;
         }
-
       } catch (e) {
         showStatus("⚠️ Не удалось загрузить остатки из сети: " + e.message, "error");
       } finally {
@@ -1050,37 +1470,32 @@
       inputs.forEach(inp => {
         const sec = inp.getAttribute("data-section");
         const name = inp.getAttribute("data-name");
-        if (data && data[sec] && data[sec][name] !== undefined) {
-          inp.value = data[sec][name];
-        } else {
-          inp.value = "";
-        }
+        inp.value = (data && data[sec] && data[sec][name] !== undefined) ? data[sec][name] : "";
       });
     }
 
-    // Смена месяца или сотрудника со спиннером-точками и мгновенным кэшем
     async function onMonthOrWorkerChange() {
       const month = document.getElementById("monthSelect").value;
-      const requestedCol = (currentUser.role === "admin") 
-        ? document.getElementById("workerSelect").value 
-        : currentUser.colName;
+      if (currentOrg !== "avo") {
+        document.getElementById("reportCommentInput").value = `Вот отчёт за ${month.toLowerCase()}, проверяйте.`;
+        loadOrgItems();
+        return;
+      }
 
-      const cacheKey = `${currentOrg}_${month}_${requestedCol}`;
+      const requestedCol = getActiveAvoWorkerCol();
+      const cacheKey = `avo_${month}_${requestedCol}`;
 
-      // Мгновенная подстановка из кэша (0 миллисекунд!)
       if (monthDataCache[cacheKey]) {
         populateData(monthDataCache[cacheKey]);
         return;
       }
 
-      const orgName = ORG_STRUCTURES[currentOrg]?.name || "АВО";
-      showLoader(`Загрузка остатков (${orgName} / ${month})...`);
-
+      showLoader(`Загрузка АВО (${month} / ${requestedCol})...`);
       try {
         const res = await apiRequest({
           action: "get_month_data",
           userId: currentUserId,
-          org: currentOrg,
+          org: "avo",
           month: month,
           requestedCol: requestedCol
         });
@@ -1097,10 +1512,7 @@
 
     async function submitData() {
       const month = document.getElementById("monthSelect").value;
-      const requestedCol = (currentUser.role === "admin") 
-        ? document.getElementById("workerSelect").value 
-        : currentUser.colName;
-
+      const requestedCol = getActiveAvoWorkerCol();
       const inputs = document.querySelectorAll(".qty-input");
       const items = [];
 
@@ -1109,54 +1521,573 @@
         items.push({
           section: inp.getAttribute("data-section"),
           name: inp.getAttribute("data-name"),
-          qty: (val !== "" && !isNaN(val)) ? parseInt(val) : null
+          qty: (val !== "" && !isNaN(val)) ? parseInt(val, 10) : null
         });
       });
 
       const btn = document.getElementById("submitBtn");
       btn.disabled = true;
-      btn.innerText = "Сохранение...";
-      const orgName = ORG_STRUCTURES[currentOrg]?.name || "АВО";
-      showLoader(`💾 Запись (${orgName} / ${month})...`);
+      showLoader(`💾 Запись (АВО / ${requestedCol} / ${month})...`);
 
       try {
         const res = await apiRequest({
           action: "save_data",
           userId: currentUserId,
-          org: currentOrg,
+          org: "avo",
           month: month,
           requestedCol: requestedCol,
           items: items
         });
 
         if (res.status === "success") {
-          // Обновляем локальный кэш
-          const cacheKey = `${currentOrg}_${month}_${requestedCol}`;
+          const cacheKey = `avo_${month}_${requestedCol}`;
           const currentMap = { main: {}, defect: {}, dismantle: {} };
-          items.forEach(it => {
-            if (it.qty !== null) currentMap[it.section][it.name] = it.qty;
-          });
+          items.forEach(it => { if (it.qty !== null) currentMap[it.section][it.name] = it.qty; });
           monthDataCache[cacheKey] = currentMap;
 
-          showStatus("✅ Данные успешно записаны в таблицу!", "success");
-          alert("Данные успешно сохранены в таблицу!");
-          if (tg) tg.close();
+          showStatus(`✅ ${res.message}`, "success");
+          alert(`Сохранено для «${requestedCol}» (${month})!`);
         } else {
           showStatus("❌ Ошибка: " + res.message, "error");
           alert("Ошибка: " + res.message);
         }
       } catch (e) {
-        showStatus("✅ Данные отправлены в таблицу!", "success");
-        alert("Данные отправлены! Проверьте таблицу.");
-        if (tg) tg.close();
+        showStatus("Ошибка сохранения: " + e.message, "error");
       } finally {
         hideLoader();
         btn.disabled = false;
-        btn.innerText = "💾 Сохранить остатки";
       }
     }
 
-    // Панель администратора
+    // ------------------ МБК И ТРАЕКТОРИЯ (НАКОПЛЕНИЕ, AI, ОТПРАВКА) ------------------
+
+    function toggleManualAddBox() {
+      const box = document.getElementById("manualAddBox");
+      box.style.display = (box.style.display === "none") ? "block" : "none";
+    }
+
+    function setOrgViewMode(mode) {
+      orgViewMode = mode;
+      document.getElementById("pillSummary").classList.toggle("active", mode === "summary");
+      document.getElementById("pillDetail").classList.toggle("active", mode === "detail");
+      renderOrgItems();
+    }
+
+    async function loadOrgItems() {
+      const month = document.getElementById("monthSelect").value;
+      const includeAllOrg = document.getElementById("orgShowAllChk").checked;
+      const requestedCol = (currentUser.role === "admin") ? document.getElementById("workerSelect").value : currentUser.name;
+
+      showLoader(`Загрузка ${ORG_STRUCTURES[currentOrg]?.name || currentOrg} (${month})...`);
+      try {
+        const res = await apiRequest({
+          action: "get_org_items",
+          userId: currentUserId,
+          org: currentOrg,
+          month: month,
+          requestedCol: requestedCol,
+          includeAllOrg: includeAllOrg
+        });
+        if (res.status === "success") {
+          currentOrgItems = res.items || [];
+          renderOrgItems();
+          refreshReportPreview();
+        } else {
+          showStatus("Ошибка: " + res.message, "error");
+        }
+      } catch (e) {
+        showStatus("Ошибка загрузки списка: " + e.message, "error");
+      } finally {
+        hideLoader();
+      }
+    }
+
+    async function parseOrgInput(btn) {
+      const rawText = document.getElementById("aiRawInput").value.trim();
+      if (!rawText) return alert("Вставьте список оборудования или надиктуйте его!");
+      const month = document.getElementById("monthSelect").value;
+      const requestedCol = (currentUser.role === "admin") ? document.getElementById("workerSelect").value : currentUser.name;
+
+      if (btn) btn.disabled = true;
+      showLoader("🤖 Разбираю и добавляю позиции...");
+      try {
+        const res = await apiRequest({
+          action: "parse_org_text",
+          userId: currentUserId,
+          org: currentOrg,
+          month: month,
+          requestedCol: requestedCol,
+          rawText: rawText
+        });
+        if (res.status === "success") {
+          document.getElementById("aiRawInput").value = "";
+          currentOrgItems = res.items || [];
+          renderOrgItems();
+          refreshReportPreview();
+          showStatus(`✅ ${res.message}`, "success");
+        } else {
+          alert("Ошибка: " + res.message);
+        }
+      } catch (e) {
+        alert("Ошибка: " + e.message);
+      } finally {
+        hideLoader();
+        if (btn) btn.disabled = false;
+      }
+    }
+
+    async function addManualOrgItem(btn) {
+      const model = document.getElementById("manModel").value.trim();
+      const serial = document.getElementById("manSerial").value.trim() || "б/н";
+      const qty = parseInt(document.getElementById("manQty").value, 10) || 1;
+      const condition = document.getElementById("manCond").value;
+      const note = document.getElementById("manNote").value.trim();
+
+      if (!model) return alert("Укажите название модели!");
+      const month = document.getElementById("monthSelect").value;
+      const requestedCol = (currentUser.role === "admin") ? document.getElementById("workerSelect").value : currentUser.name;
+
+      if (btn) btn.disabled = true;
+      showLoader("Добавление позиции...");
+      try {
+        const res = await apiRequest({
+          action: "add_org_item",
+          userId: currentUserId,
+          org: currentOrg,
+          month: month,
+          requestedCol: requestedCol,
+          item: { model, serial, qty, condition, note }
+        });
+        if (res.status === "success") {
+          document.getElementById("manModel").value = "";
+          document.getElementById("manSerial").value = "";
+          document.getElementById("manQty").value = "1";
+          document.getElementById("manNote").value = "";
+          currentOrgItems = res.items || [];
+          renderOrgItems();
+          refreshReportPreview();
+          showStatus(`✅ ${res.message}`, "success");
+        } else {
+          alert("Ошибка: " + res.message);
+        }
+      } catch (e) {
+        alert("Ошибка: " + e.message);
+      } finally {
+        hideLoader();
+        if (btn) btn.disabled = false;
+      }
+    }
+
+    async function changeOrgItemQty(itemId, newQty) {
+      if (newQty < 1) return deleteOrgItem(itemId);
+      showLoader("Обновление количества...");
+      try {
+        const res = await apiRequest({
+          action: "update_org_item",
+          userId: currentUserId,
+          org: currentOrg,
+          itemId: itemId,
+          updates: { qty: newQty }
+        });
+        if (res.status === "success") {
+          const item = currentOrgItems.find(x => x.id === itemId);
+          if (item) item.qty = newQty;
+          renderOrgItems();
+          refreshReportPreview();
+        } else {
+          alert(res.message);
+        }
+      } finally {
+        hideLoader();
+      }
+    }
+
+    async function deleteOrgItem(itemId) {
+      if (!confirm("Удалить эту позицию из списка?")) return;
+      showLoader("Удаление позиции...");
+      try {
+        const res = await apiRequest({
+          action: "delete_org_item",
+          userId: currentUserId,
+          org: currentOrg,
+          itemId: itemId
+        });
+        if (res.status === "success") {
+          currentOrgItems = currentOrgItems.filter(x => x.id !== itemId);
+          renderOrgItems();
+          refreshReportPreview();
+        } else {
+          alert(res.message);
+        }
+      } finally {
+        hideLoader();
+      }
+    }
+
+    function renderOrgItems() {
+      const container = document.getElementById("orgItemsContainer");
+      const q = (document.getElementById("equipSearchInput").value || "").trim().toLowerCase();
+
+      const filtered = currentOrgItems.filter(it => {
+        if (!q) return true;
+        return `${it.model} ${it.serial} ${it.category} ${it.condition} ${it.note} ${it.worker}`.toLowerCase().includes(q);
+      });
+
+      const totalQty = filtered.reduce((sum, it) => sum + (Number(it.qty) || 0), 0);
+      document.getElementById("orgTotalCount").innerText = `${totalQty} шт.`;
+
+      if (filtered.length === 0) {
+        container.innerHTML = `<div style="color: var(--hint); font-size: 13px; text-align: center; padding: 14px 0;">${q ? "Ничего не найдено по запросу." : "Пока ничего не набито за этот месяц. Добавьте список выше!"}</div>`;
+        return;
+      }
+
+      container.innerHTML = "";
+
+      if (orgViewMode === "summary") {
+        // Группировка по модели + состоянию
+        const groups = {};
+        filtered.forEach(it => {
+          const key = `${it.model}|||${it.condition}`;
+          if (!groups[key]) {
+            groups[key] = { model: it.model, condition: it.condition, qty: 0, serials: [], notes: new Set() };
+          }
+          groups[key].qty += Number(it.qty) || 1;
+          if (it.serial && it.serial !== "б/н" && it.serial !== "—") groups[key].serials.push(it.serial);
+          if (it.note) groups[key].notes.add(it.note);
+        });
+
+        Object.values(groups).forEach(g => {
+          const condBadge = g.condition === "Б/У"
+            ? `<span class="badge-cond-bu">Б/У</span>`
+            : (g.condition === "Брак" ? `<span class="badge-cond-defect">Брак</span>` : "");
+          const serialsHtml = g.serials.length > 0
+            ? `<div style="margin-top: 4px;">${g.serials.map(s => `<span class="serial-chip">${escapeHtml(s)}</span>`).join("")}</div>`
+            : "";
+          const noteHtml = g.notes.size > 0
+            ? `<div class="org-item-meta">${escapeHtml(Array.from(g.notes).join("; "))}</div>`
+            : "";
+
+          const card = document.createElement("div");
+          card.className = "org-item-card";
+          card.innerHTML = `
+            <div class="org-item-head">
+              <div class="org-item-model">${escapeHtml(g.model)} ${condBadge}</div>
+              <div style="font-weight: 800; font-size: 15px; white-space: nowrap; color: #0f172a;">${g.qty} шт.</div>
+            </div>
+            ${noteHtml}
+            ${serialsHtml}
+          `;
+          container.appendChild(card);
+        });
+      } else {
+        // Пономерной список с редактированием и удалением
+        filtered.forEach(it => {
+          const condBadge = it.condition === "Б/У"
+            ? `<span class="badge-cond-bu">Б/У</span>`
+            : (it.condition === "Брак" ? `<span class="badge-cond-defect">Брак</span>` : "");
+          const canEdit = (currentUser.role === "admin") || (it.worker.toLowerCase() === currentUser.name.toLowerCase());
+
+          const card = document.createElement("div");
+          card.className = "org-item-card";
+          card.innerHTML = `
+            <div class="org-item-head">
+              <div>
+                <div class="org-item-model">${escapeHtml(it.model)} ${condBadge}</div>
+                <div class="org-item-meta">
+                  №: <b>${escapeHtml(it.serial)}</b> ${it.note ? "• " + escapeHtml(it.note) : ""} • 👤 ${escapeHtml(it.worker)}
+                </div>
+              </div>
+              <div style="display: flex; align-items: center; gap: 4px;">
+                ${canEdit ? `
+                  <button type="button" class="btn-mini" onclick="changeOrgItemQty('${it.id}', ${it.qty - 1})">-</button>
+                  <b style="min-width: 20px; text-align: center;">${it.qty}</b>
+                  <button type="button" class="btn-mini" onclick="changeOrgItemQty('${it.id}', ${it.qty + 1})">+</button>
+                  <button type="button" class="btn-mini btn-mini-danger" onclick="deleteOrgItem('${it.id}')">🗑</button>
+                ` : `<b>${it.qty} шт.</b>`}
+              </div>
+            </div>
+          `;
+          container.appendChild(card);
+        });
+      }
+    }
+
+    function buildFormattedReportText() {
+      const orgName = ORG_STRUCTURES[currentOrg]?.name || currentOrg;
+      const month = document.getElementById("monthSelect").value;
+      const comment = document.getElementById("reportCommentInput").value.trim();
+      const detailMode = document.getElementById("reportDetailMode").value;
+
+      const lines = [];
+      if (comment) lines.push(comment, "");
+      lines.push(`📦 Остатки ${orgName} (${month}):`);
+
+      if (currentOrgItems.length === 0) {
+        lines.push("— позиций пока нет —");
+        return lines.join("\n");
+      }
+
+      const groups = {};
+      currentOrgItems.forEach(it => {
+        const key = `${it.model}|||${it.condition}`;
+        if (!groups[key]) groups[key] = { model: it.model, condition: it.condition, qty: 0, serials: [] };
+        groups[key].qty += Number(it.qty) || 1;
+        if (it.serial && it.serial !== "б/н" && it.serial !== "—") groups[key].serials.push(it.serial);
+      });
+
+      let total = 0;
+      Object.values(groups).forEach((g, idx) => {
+        total += g.qty;
+        const cond = g.condition === "Б/У" ? " (б/у)" : (g.condition === "Брак" ? " (брак)" : "");
+        lines.push(`${idx + 1}. ${g.model}${cond} — ${g.qty} шт.`);
+        if (detailMode === "with_serials" && g.serials.length > 0) {
+          lines.push(`   №: ${g.serials.join(", ")}`);
+        }
+      });
+
+      lines.push("", `Итого: ${total} шт.`);
+      return lines.join("\n");
+    }
+
+    function refreshReportPreview() {
+      const preview = document.getElementById("reportPreviewText");
+      if (preview) preview.value = buildFormattedReportText();
+    }
+
+    async function shareReport(channel) {
+      const text = buildFormattedReportText();
+      if (channel === "copy") {
+        try {
+          await navigator.clipboard.writeText(text);
+          alert("Текст отчёта скопирован! Теперь вставьте в нужный чат.");
+        } catch (e) {
+          document.getElementById("reportPreviewText").select();
+          document.execCommand("copy");
+          alert("Текст скопирован!");
+        }
+        return;
+      }
+
+      if (channel === "telegram") {
+        const shareUrl = `https://t.me/share/url?url=${encodeURIComponent(" ")}&text=${encodeURIComponent(text)}`;
+        if (tg && tg.openTelegramLink) {
+          tg.openTelegramLink(shareUrl);
+        } else {
+          window.open(shareUrl, "_blank");
+        }
+        return;
+      }
+
+      if (channel === "whatsapp") {
+        const waUrl = `https://wa.me/?text=${encodeURIComponent(text)}`;
+        if (tg && tg.openLink) {
+          tg.openLink(waUrl);
+        } else {
+          window.open(waUrl, "_blank");
+        }
+        return;
+      }
+
+      if (channel === "max") {
+        // Сначала копируем в буфер как страховку, затем вызываем системное меню Поделиться (где есть MAX)
+        try { await navigator.clipboard.writeText(text); } catch (e) {}
+        if (navigator.share) {
+          try {
+            await navigator.share({ title: `Отчёт ${ORG_STRUCTURES[currentOrg]?.name || ""}`, text: text });
+            return;
+          } catch (err) {}
+        }
+        alert("Текст отчёта скопирован в буфер! Откройте MAX и вставьте в нужный чат.");
+      }
+    }
+
+    function toggleOrgEmailBox() {
+      const box = document.getElementById("orgEmailBox");
+      box.style.display = (box.style.display === "none") ? "block" : "none";
+    }
+
+    async function sendOrgEmail(btn) {
+      const email = document.getElementById("orgEmailInput").value.trim();
+      if (!email) return alert("Введите email получателя!");
+      if (btn) btn.disabled = true;
+      showLoader("Отправка таблицы на почту...");
+      try {
+        const res = await apiRequest({
+          action: "send_email",
+          userId: currentUserId,
+          org: currentOrg,
+          email: email,
+          includePdf: false
+        });
+        alert(res.message);
+      } catch (e) {
+        alert("Ошибка: " + e.message);
+      } finally {
+        hideLoader();
+        if (btn) btn.disabled = false;
+      }
+    }
+
+    // ------------------ СПРАВКА С ИНТЕРАКТИВНЫМ ПОИСКОМ ------------------
+
+    const HELP_TOPICS = [
+      {
+        title: "🏢 Как сдать остатки по АВО",
+        tags: "аво комплекты брак демонтаж месяц сохранить плюс минус",
+        body: "1. Вверху выберите вкладку <b>🏢 АВО</b> и нужный <b>Месяц</b>.<br>2. Нажимайте <b>+</b> или <b>–</b> напротив нужного оборудования (или впишите число вручную).<br>3. В конце нажмите зелёную кнопку <b>«💾 Сохранить остатки»</b>."
+      },
+      {
+        title: "📦 Как переключиться на «Склад» (под собой и за Склад)",
+        tags: "склад под собой переключатель колонка аво",
+        body: "Если у вас включён доступ к Складу, прямо под выбором месяца появятся две кнопки: <b>«👤 Под собой»</b> и <b>«📦 За Склад»</b>.<br>• Выберите «Под собой», чтобы внести свои личные остатки.<br>• Переключите на «За Склад», чтобы ввести остатки по общему складу."
+      },
+      {
+        title: "🚛 Как сдавать МБК и Траекторию (можно не за один день)",
+        tags: "мбк траектория накопление черновик дозаполнить удалить изменить",
+        body: "1. Откройте вкладку <b>🚛 МБК</b> или <b>🛰 Траектория</b> и выберите месяц.<br>2. В списке <b>«Что уже набито»</b> вы сразу видите всё, что внесли в прошлые дни — ничего не пропадает.<br>3. Можно спокойно добавлять новые позиции в разные дни, поправлять количество кнопками <b>+ / –</b> или удалять лишнюю строку значком <b>🗑</b>."
+      },
+      {
+        title: "🤖 Как быстро вставить список с номерами блоков (или надиктовать)",
+        tags: "список вставить серийник imei номер блока голос диктовка умка дтм",
+        body: "Не обязательно забивать каждый блок вручную! Просто скопируйте список из заметок (название модели, серийный номер/IMEI, количество) или надиктуйте через микрофон 🎤 на клавиатуре телефона в большое поле — и нажмите <b>«🤖 Распознать и добавить»</b>. Программа сама отделит модель от номера блока, пометит «б/у» и добавит к вашему месяцу."
+      },
+      {
+        title: "📤 Как отправить отчёт в Telegram, WhatsApp, MAX или на почту",
+        tags: "отправить отчет телеграм ватсап макс max почта скопировать комментарий",
+        body: "Когда список готов, пролистайте вниз к блоку <b>«📤 Отправить отчёт»</b>:<br>1. При желании поправьте комментарий в начале (например: <i>«Вот отчёт за ноябрь, проверяйте»</i>).<br>2. Выберите формат: с номерами блоков или только общее количество.<br>3. Нажмите <b>Telegram</b>, <b>WhatsApp</b>, <b>MAX / Другое</b> или <b>Скопировать</b> — и выберите нужный чат заказчика. (На почту можно отправить кнопкой ниже)."
+      },
+      {
+        title: "🔍 Как быстро найти оборудование в длинном списке",
+        tags: "поиск найти модель серийник фильтр",
+        body: "Сразу под выбором месяца есть строка <b>«🔍 Быстрый поиск»</b>. Введите часть названия (например, <i>маяк</i> или <i>умка</i>) или последние 4 цифры серийника (например, <i>2844</i>) — список мгновенно отфильтруется. Чтобы сбросить поиск, нажмите <b>✕</b>."
+      },
+      {
+        title: "❓ Что делать при ошибке или если нужна помощь",
+        tags: "ошибка бу брак доступ админ",
+        body: "• Если в МБК/Траектории попалась б/у позиция — напишите в строке «б/у» или выберите «Б/У» при ручном добавлении.<br>• Если ошиблись при добавлении в МБК/Траектории — переключитесь на <b>«🔢 Пономерной список»</b> и нажмите <b>🗑</b> на нужной строке.<br>• Вся информация сразу сохраняется в общих таблицах, поэтому перезаполнять всё заново не нужно."
+      }
+    ];
+
+    function openHelpModal() {
+      document.getElementById("helpModal").style.display = "block";
+      document.getElementById("helpSearchInput").value = "";
+      filterHelpTopics("");
+    }
+
+    function closeHelpModal() {
+      document.getElementById("helpModal").style.display = "none";
+    }
+
+    function filterHelpTopics(query) {
+      const q = String(query || "").trim().toLowerCase();
+      const container = document.getElementById("helpTopicsList");
+      container.innerHTML = "";
+
+      const matches = HELP_TOPICS.filter(t => {
+        if (!q) return true;
+        return (t.title + " " + t.tags + " " + t.body).toLowerCase().includes(q);
+      });
+
+      if (matches.length === 0) {
+        container.innerHTML = `<div style="text-align: center; color: var(--hint); padding: 20px;">По запросу «${escapeHtml(query)}» ничего не найдено. Попробуйте слова: <i>склад</i>, <i>ватсап</i>, <i>список</i>, <i>поиск</i>.</div>`;
+        return;
+      }
+
+      matches.forEach(t => {
+        let titleHtml = t.title;
+        let bodyHtml = t.body;
+        if (q) {
+          const safeQ = q.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+          const re = new RegExp(`(${safeQ})`, "gi");
+          titleHtml = titleHtml.replace(re, '<span class="help-highlight">$1</span>');
+          // Подсвечиваем только вне HTML тегов
+          bodyHtml = bodyHtml.replace(/(<[^>]+>)|([^<]+)/g, (m, tag, txt) => {
+            if (tag) return tag;
+            return txt.replace(re, '<span class="help-highlight">$1</span>');
+          });
+        }
+        const card = document.createElement("div");
+        card.className = "help-card";
+        card.innerHTML = `
+          <div class="help-card-title">${titleHtml}</div>
+          <div class="help-card-body">${bodyHtml}</div>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    // ------------------ ПАНЕЛЬ АДМИНИСТРАТОРА ------------------
+
+    function renderAdminPanelData(res) {
+      renderMonthsVisibility(res.allMonths, res.hiddenMonths);
+      if (res.pendingRequests) renderPendingRequests(res.pendingRequests);
+      if (res.settings?.users) renderUsersList(res.settings.users);
+      if (res.settings?.aiStatus) renderAiStatus(res.settings.aiStatus);
+      if (res.orgMeta) renderOrgMetaLinks(res.orgMeta);
+    }
+
+    function renderAiStatus(ai) {
+      const el = document.getElementById("aiStatusText");
+      if (!el) return;
+      el.innerHTML = ai.hasGeminiKey
+        ? `✅ Подключена модель <b>${ai.model}</b> (ключ <code>${escapeHtml(ai.keyMask)}</code>)`
+        : `⚠️ Ключ Gemini не сохранён — работает резервный текстовый парсер. Вставьте ключ ниже.`;
+    }
+
+    function renderOrgMetaLinks(meta) {
+      const el = document.getElementById("orgLinksList");
+      if (!el) return;
+      const linkRow = (label, item) => item
+        ? `<div>• ${label}: <a href="${item.url}" target="_blank" style="color: #1890ff; font-weight: 600;">Открыть Google Таблицу ↗</a></div>`
+        : `<div>• ${label}: <span style="color: var(--hint);">ещё не создана</span></div>`;
+      el.innerHTML = [
+        linkRow("🏢 АВО", meta.avo),
+        linkRow("🚛 МБК", meta.mbk),
+        linkRow("🛰 Траектория", meta.traektoria),
+        linkRow("📊 Общий СВОД", meta.svod)
+      ].join("");
+    }
+
+    function renderPendingRequests(requests) {
+      const card = document.getElementById("pendingRequestsCard");
+      const list = document.getElementById("pendingRequestsList");
+      const count = document.getElementById("pendingCount");
+      if (!card || !list) return;
+      if (!requests || requests.length === 0) {
+        card.style.display = "none";
+        return;
+      }
+      card.style.display = "block";
+      count.innerText = requests.length;
+      list.innerHTML = "";
+      requests.forEach(r => {
+        const item = document.createElement("div");
+        item.style.cssText = "display: flex; justify-content: space-between; align-items: center; padding: 6px 0; border-bottom: 1px dashed #ffd591; font-size: 13px;";
+        item.innerHTML = `
+          <div><b>${escapeHtml(r.name)}</b> <span style="color: #8c8c8c;">(${escapeHtml(r.id)})</span></div>
+          <div style="display: flex; gap: 4px;">
+            <button class="btn-small" style="padding: 4px 8px; font-size: 11px; width: auto; margin: 0;" onclick="approveRequest('${r.id}', '${escapeAttr(r.name)}', 'installer', this)">+ Мастер</button>
+            <button class="btn-small" style="padding: 4px 8px; font-size: 11px; width: auto; margin: 0; background: #52c41a;" onclick="approveRequest('${r.id}', '${escapeAttr(r.name)}', 'warehouse', this)">+ Склад</button>
+          </div>
+        `;
+        list.appendChild(item);
+      });
+    }
+
+    async function approveRequest(id, name, type, btn) {
+      if (btn) { btn.disabled = true; btn.innerText = "⏳..."; }
+      document.getElementById("newUserId").value = id;
+      document.getElementById("newUserName").value = name;
+      document.getElementById("newUserType").value = type;
+      toggleNewUserWhOption();
+      await adminAddUser(btn);
+    }
+
+    function toggleNewUserWhOption() {
+      const type = document.getElementById("newUserType").value;
+      document.getElementById("newUserWhLabel").style.display = (type === "installer") ? "flex" : "none";
+    }
+
     async function openAdminModal() {
       document.getElementById("adminModal").style.display = "block";
       showLoader("Загрузка настроек...");
@@ -1164,16 +2095,7 @@
         const res = await apiRequest({ action: "get_init", userId: currentUserId });
         if (res.status === "success") {
           serverInitData = res;
-          renderMonthsVisibility(res.allMonths, res.hiddenMonths);
-          if (res.pendingRequests) {
-            renderPendingRequests(res.pendingRequests);
-          }
-          if (res.settings && res.settings.users) {
-            renderUsersList(res.settings.users);
-          }
-          if (res.settings && res.settings.users) {
-            renderUsersList(res.settings.users);
-          }
+          renderAdminPanelData(res);
         }
       } catch (e) {
         console.error("Ошибка загрузки настроек:", e);
@@ -1182,85 +2104,89 @@
       }
     }
 
+    function closeAdminModal() {
+      document.getElementById("adminModal").style.display = "none";
+    }
+
     function renderUsersList(users) {
       const container = document.getElementById("usersListContainer");
       if (!container) return;
       container.innerHTML = "";
-
       if (!users || users.length === 0) {
-        container.innerHTML = '<div style="color: var(--hint); font-size: 13px; padding: 6px 0;">Нет зарегистрированных пользователей</div>';
+        container.innerHTML = '<div style="color: var(--hint); font-size: 13px; padding: 6px 0;">Нет пользователей</div>';
         return;
       }
-
       users.forEach(u => {
         const row = document.createElement("div");
         row.className = "user-item-row";
-        const roleLabel = (u.role === "admin") ? "Администратор" : (u.role === "warehouse" ? "Склад" : `Мастер (${u.colName})`);
+        const isWhOnly = (u.role === "warehouse");
+        const isAdmin = (u.role === "admin");
+        const roleLabel = isAdmin
+          ? "Владелец (везде)"
+          : (isWhOnly ? "Только АВО (Склад)" : `Мастер АВО/МБК/Траектория`);
+        const whBtn = (!isAdmin && !isWhOnly)
+          ? `<button type="button" class="btn-perm-toggle ${u.canWarehouse ? 'btn-perm-on' : 'btn-perm-off'}" onclick="toggleUserWh('${u.id}', ${!u.canWarehouse}, this)">📦 Склад: ${u.canWarehouse ? 'ДА' : 'НЕТ'}</button>`
+          : "";
         row.innerHTML = `
           <div class="user-item-info">
-            <span class="user-item-name">${u.name}</span>
+            <span class="user-item-name">${escapeHtml(u.name)}</span>
             <span class="user-item-sub">ID: ${u.id} • ${roleLabel}</span>
           </div>
-          ${(u.role !== "admin") ? `
-            <button type="button" class="btn-delete-user" onclick="deleteUser('${u.id}', '${u.name}', this)">
-              🗑 Удалить
-            </button>
-          ` : '<span style="font-size: 11px; color: var(--hint); font-weight: 600;">Владелец</span>'}
+          <div style="display: flex; align-items: center; gap: 4px; flex-wrap: wrap; justify-content: flex-end;">
+            ${whBtn}
+            ${!isAdmin ? `<button type="button" class="btn-delete-user" onclick="deleteUser('${u.id}', '${escapeAttr(u.name)}', this)">🗑</button>` : ""}
+          </div>
         `;
         container.appendChild(row);
       });
     }
 
-    async function deleteUser(targetId, targetName, btn) {
-      if (!confirm(`Удалить доступ для сотрудника ${targetName} (ID: ${targetId})?`)) return;
-
-      if (btn) {
-        btn.disabled = true;
-        btn.innerText = "⏳...";
-      }
-
-      showLoader(`Удаление сотрудника ${targetName}...`);
+    async function toggleUserWh(targetId, allow, btn) {
+      if (btn) btn.disabled = true;
+      showLoader("Обновление прав Склада...");
       try {
         const res = await apiRequest({
-          action: "delete_user",
+          action: "toggle_user_warehouse",
           userId: currentUserId,
-          targetUserId: targetId
+          targetUserId: targetId,
+          canWarehouse: allow
         });
-
-        alert(res.message);
-        if (res.status === "success") {
-          if (res.settings && res.settings.users) {
-            renderUsersList(res.settings.users);
-          } else {
-            openAdminModal();
-          }
+        if (res.status === "success" && res.settings?.users) {
+          renderUsersList(res.settings.users);
+        } else {
+          alert(res.message);
         }
-      } catch (e) {
-        alert("Ошибка удаления: " + e.message);
       } finally {
         hideLoader();
-        if (btn) {
-          btn.disabled = false;
-          btn.innerText = "🗑 Удалить";
-        }
       }
     }
-    function closeAdminModal() {
-      document.getElementById("adminModal").style.display = "none";
+
+    async function deleteUser(targetId, targetName, btn) {
+      if (!confirm(`Удалить доступ для сотрудника ${targetName} (ID: ${targetId})?`)) return;
+      if (btn) btn.disabled = true;
+      showLoader(`Удаление ${targetName}...`);
+      try {
+        const res = await apiRequest({ action: "delete_user", userId: currentUserId, targetUserId: targetId });
+        alert(res.message);
+        if (res.status === "success" && res.settings?.users) renderUsersList(res.settings.users);
+      } catch (e) {
+        alert("Ошибка: " + e.message);
+      } finally {
+        hideLoader();
+      }
     }
 
     function renderMonthsVisibility(allMonths, hiddenMonths) {
       const list = document.getElementById("monthsVisibilityList");
       if (!list || !allMonths) return;
       list.innerHTML = "";
-
       allMonths.forEach(m => {
         const isHidden = hiddenMonths && hiddenMonths.includes(m);
         const row = document.createElement("div");
         row.className = "month-visibility-row";
         row.innerHTML = `
-          <span style="font-weight: 600;">${m}</span>
-          <button class="btn-toggle-month ${isHidden ? 'hidden' : 'visible'}" onclick="toggleMonthVisibility('${m}', ${!isHidden}, this)">
+          <span style="font-weight: 600;">${escapeHtml(m)}</span>
+          <button class="btn-toggle-month ${isHidden ? 'hidden' : 'visible'}" onclick="toggleMonthVisibility('${escapeAttr(m)}', ${!isHidden}, this)">
             ${isHidden ? '🙈 Скрыт (показать)' : '👁 Виден (скрыть)'}
           </button>
         `;
@@ -1269,19 +2195,10 @@
     }
 
     async function toggleMonthVisibility(monthName, hide, btn) {
-      const origText = btn ? btn.innerText : "";
-      if (btn) {
-        btn.disabled = true;
-        btn.innerText = "⏳ Обновление...";
-      }
-      showLoader(hide ? `Скрытие месяца ${monthName}...` : `Включение месяца ${monthName}...`);
+      if (btn) btn.disabled = true;
+      showLoader(hide ? `Скрытие ${monthName}...` : `Включение ${monthName}...`);
       try {
-        const res = await apiRequest({
-          action: "toggle_month_visibility",
-          userId: currentUserId,
-          monthName: monthName,
-          hide: hide
-        });
+        const res = await apiRequest({ action: "toggle_month_visibility", userId: currentUserId, monthName: monthName, hide: hide });
         if (res.status === "success") {
           populateMonths(res.months, document.getElementById("monthSelect").value);
           if (serverInitData) {
@@ -1291,16 +2208,6 @@
           }
         } else {
           alert("Ошибка: " + res.message);
-          if (btn) {
-            btn.disabled = false;
-            btn.innerText = origText;
-          }
-        }
-      } catch (e) {
-        alert("Ошибка сети: " + e.message);
-        if (btn) {
-          btn.disabled = false;
-          btn.innerText = origText;
         }
       } finally {
         hideLoader();
@@ -1310,18 +2217,10 @@
     async function adminCreateMonth(btn) {
       const name = document.getElementById("newMonthInput").value.trim();
       if (!name) return alert("Введите название месяца!");
-
-      if (btn) {
-        btn.disabled = true;
-        btn.innerText = "⏳ Создание...";
-      }
+      if (btn) btn.disabled = true;
       showLoader("Создание чистого листа месяца...");
       try {
-        const res = await apiRequest({
-          action: "create_month",
-          userId: currentUserId,
-          monthName: name
-        });
+        const res = await apiRequest({ action: "create_month", userId: currentUserId, monthName: name });
         if (res.status === "success") {
           alert(res.message);
           document.getElementById("newMonthInput").value = "";
@@ -1331,14 +2230,9 @@
         } else {
           alert("Ошибка: " + res.message);
         }
-      } catch (e) {
-        alert("Ошибка: " + e.message);
       } finally {
         hideLoader();
-        if (btn) {
-          btn.disabled = false;
-          btn.innerText = "➕ Создать чистый лист";
-        }
+        if (btn) btn.disabled = false;
       }
     }
 
@@ -1346,13 +2240,10 @@
       const id = document.getElementById("newUserId").value.trim();
       const name = document.getElementById("newUserName").value.trim();
       const userType = document.getElementById("newUserType").value;
+      const canWarehouse = (userType === "warehouse") || document.getElementById("newUserCanWh").checked;
 
       if (!id || !name) return alert("Заполните ID и имя сотрудника!");
-
-      if (btn) {
-        btn.disabled = true;
-        btn.innerText = "⏳ Добавление...";
-      }
+      if (btn) btn.disabled = true;
       showLoader("Добавление доступа сотруднику...");
       try {
         const res = await apiRequest({
@@ -1360,56 +2251,69 @@
           userId: currentUserId,
           newUserId: id,
           newName: name,
-          userType: userType
+          userType: userType,
+          canWarehouse: canWarehouse
         });
         alert(res.message);
         if (res.status === "success") {
           document.getElementById("newUserId").value = "";
           document.getElementById("newUserName").value = "";
-          initApp();
+          document.getElementById("newUserCanWh").checked = false;
+          openAdminModal();
         }
-      } catch (e) {
-        alert("Ошибка: " + e.message);
       } finally {
         hideLoader();
-        if (btn) {
-          btn.disabled = false;
-          btn.innerText = "➕ Добавить доступ";
+        if (btn) btn.disabled = false;
+      }
+    }
+
+    async function adminSaveAiKey(btn) {
+      const key = document.getElementById("geminiKeyInput").value.trim();
+      if (!key) return alert("Вставьте ключ Gemini API!");
+      if (btn) btn.disabled = true;
+      showLoader("Сохранение ключа AI...");
+      try {
+        const res = await apiRequest({ action: "save_config", userId: currentUserId, geminiKey: key });
+        alert(res.message);
+        if (res.status === "success") {
+          document.getElementById("geminiKeyInput").value = "";
+          if (res.settings?.aiStatus) renderAiStatus(res.settings.aiStatus);
         }
+      } finally {
+        hideLoader();
+        if (btn) btn.disabled = false;
+      }
+    }
+
+    async function adminRebuildSvod(btn) {
+      if (btn) btn.disabled = true;
+      showLoader("Обновление общего СВОДа...");
+      try {
+        const res = await apiRequest({ action: "rebuild_svod", userId: currentUserId });
+        alert(res.message || "СВОД обновлён!");
+        openAdminModal();
+      } finally {
+        hideLoader();
+        if (btn) btn.disabled = false;
       }
     }
 
     async function adminSendEmail(btn) {
       const email = document.getElementById("emailInput").value.trim();
+      const org = document.getElementById("emailOrgSelect").value;
       const includePdf = document.getElementById("formatPdf").checked;
-
       if (!email) return alert("Укажите email!");
-
-      if (btn) {
-        btn.disabled = true;
-        btn.innerText = "⏳ Отправка...";
-      }
-      showLoader(`Формирование отчёта (${includePdf ? 'Excel + PDF' : 'Excel'})...`);
+      if (btn) btn.disabled = true;
+      showLoader(`Отправка отчёта (${org.toUpperCase()})...`);
       try {
-        const res = await apiRequest({
-          action: "send_email",
-          userId: currentUserId,
-          email: email,
-          includePdf: includePdf
-        });
+        const res = await apiRequest({ action: "send_email", userId: currentUserId, org: org, email: email, includePdf: includePdf });
         alert(res.message);
-      } catch (e) {
-        alert("Ошибка: " + e.message);
       } finally {
         hideLoader();
-        if (btn) {
-          btn.disabled = false;
-          btn.innerText = "📤 Отправить отчёт";
-        }
+        if (btn) btn.disabled = false;
       }
     }
 
-    // Запуск приложения
     initApp();
   </script>
 </body>
