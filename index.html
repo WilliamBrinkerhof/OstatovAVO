@@ -903,10 +903,10 @@
       <button class="submit-btn" id="submitBtn" onclick="submitData()">💾 Сохранить остатки</button>
     </div>
 
-    <!-- Блок отправки отчёта (показывается для МБК и Траектории) -->
-    <div id="reportExportBox" class="org-panel-card" style="display: none; margin-top: 14px;">
+    <!-- Блок отправки отчёта (для АВО, МБК и Траектории) -->
+    <div id="reportExportBox" class="org-panel-card" style="margin-top: 14px;">
       <div class="org-panel-title">
-        <span>📤 Отправить отчёт (<span id="orgBadgeTitle">МБК</span>)</span>
+        <span>📤 Отправить отчёт (<span id="orgBadgeTitle">АВО</span>)</span>
       </div>
 
       <label for="reportCityInput">Шапка отчёта (город / филиал):</label>
@@ -1199,9 +1199,9 @@
 
       const isAvo = (orgKey === "avo");
 
-      // Блок отправки отчёта показываем только для МБК и Траектории
+      // Блок отправки отчёта показываем для всех организаций (АВО, МБК, Траектория)
       const reportBox = document.getElementById("reportExportBox");
-      if (reportBox) reportBox.style.display = isAvo ? "none" : "block";
+      if (reportBox) reportBox.style.display = "block";
 
       // Для АВО админ может выбирать сотрудника; для МБК/Траектории база общая
       if (currentUser && currentUser.role === "admin") {
@@ -1228,15 +1228,20 @@
       setSectionCollapsed("dismantle", !isAvo, !isAvo);
 
       applyOrgStructure(orgKey);
-
-      if (!isAvo) {
-        document.getElementById("orgBadgeTitle").innerText = ORG_STRUCTURES[orgKey]?.name || orgKey;
-        const m = document.getElementById("monthSelect").value || "Ноябрь";
-        document.getElementById("reportCommentInput").value = `Вот отчёт за ${m.toLowerCase()}, проверяйте.`;
-      }
+      updateReportHeaderBadge();
 
       onMonthOrWorkerChange();
       onEquipmentSearch(document.getElementById("equipSearchInput").value);
+    }
+
+    function updateReportHeaderBadge() {
+      const orgName = ORG_STRUCTURES[currentOrg]?.name || currentOrg;
+      const badgeTitle = (currentOrg === "avo") ? `${orgName} — ${getActiveAvoWorkerCol()}` : orgName;
+      const badgeEl = document.getElementById("orgBadgeTitle");
+      if (badgeEl) badgeEl.innerText = badgeTitle;
+      const m = document.getElementById("monthSelect").value || "Ноябрь";
+      const commentEl = document.getElementById("reportCommentInput");
+      if (commentEl) commentEl.value = `Вот отчёт за ${m.toLowerCase()}, проверяйте.`;
     }
 
     function setSectionCollapsed(sec, collapsed, showArrow) {
@@ -1355,7 +1360,7 @@
 
     function onQtyInputChange() {
       updateSectionBadges();
-      if (currentOrg !== "avo") refreshReportPreview();
+      refreshReportPreview();
     }
 
     applyOrgStructure("avo");
@@ -1585,7 +1590,8 @@
         inp.value = (val === 0 && currentOrg === "avo") ? "" : val;
       });
       updateSectionBadges();
-      if (currentOrg !== "avo") refreshReportPreview();
+      updateReportHeaderBadge();
+      refreshReportPreview();
     }
 
     async function onMonthOrWorkerChange() {
@@ -1593,9 +1599,7 @@
       const isAvo = (currentOrg === "avo");
       const orgName = ORG_STRUCTURES[currentOrg]?.name || currentOrg;
 
-      if (!isAvo) {
-        document.getElementById("reportCommentInput").value = `Вот отчёт за ${month.toLowerCase()}, проверяйте.`;
-      }
+      updateReportHeaderBadge();
 
       const requestedCol = isAvo ? getActiveAvoWorkerCol() : "shared";
       const cacheKey = `${currentOrg}_${month}_${requestedCol}`;
@@ -1676,7 +1680,7 @@
           monthDataCache[cacheKey] = currentMap;
 
           updateSectionBadges();
-          if (!isAvo) refreshReportPreview();
+          refreshReportPreview();
 
           showStatus(`✅ ${res.message}`, "success");
           alert(isAvo ? `Сохранено для «${requestedCol}» (${month})!` : `Остатки ${orgName} (${month}) сохранены!`);
@@ -1696,9 +1700,10 @@
 
     function getReportHeaderTitle() {
       const orgName = ORG_STRUCTURES[currentOrg]?.name || currentOrg;
+      const label = (currentOrg === "avo") ? `${orgName} (${getActiveAvoWorkerCol()})` : orgName;
       const month = document.getElementById("monthSelect").value || "Отчёт";
       const city = (document.getElementById("reportCityInput")?.value || "").trim();
-      return city ? `Отчёт ${orgName} — ${city} — ${month}` : `Отчёт ${orgName} — ${month}`;
+      return city ? `Отчёт ${label} — ${city} — ${month}` : `Отчёт ${label} — ${month}`;
     }
 
     function collectCurrentCalculatorReportRows() {
