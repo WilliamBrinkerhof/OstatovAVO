@@ -1729,43 +1729,80 @@
     }
 
     async function exportFilledOrgExcel() {
+      const orgName = ORG_STRUCTURES[currentOrg]?.name || currentOrg;
+      const month = document.getElementById("monthSelect").value || "Отчёт";
+      const city = (document.getElementById("reportCityInput")?.value || "").trim();
+      const isAdminAvoFull = (currentOrg === "avo" && currentUser?.role === "admin");
+
+      let fallbackExportUrl = (currentOrg === "avo")
+        ? (serverInitData?.avoSheetUrl ? serverInitData.avoSheetUrl.replace(/\/edit.*$/, "/export?format=xlsx") : "")
+        : (currentOrgSheetUrl ? currentOrgSheetUrl.replace(/\/edit.*$/, "/export?format=xlsx") : "");
+
+      let aoa = [];
+      let reportTitle = getReportHeaderTitle();
+      let fileName = `Отчёт_${orgName}${city ? "_" + city : ""}_${month}.xlsx`.replace(/\s+/g, "_");
+
+      if (isAdminAvoFull) {
+        reportTitle = city ? `Отчёт АВО (Общий) — ${city} — ${month}` : `Отчёт АВО (Общий) — ${month}`;
+        fileName = `Отчёт_АВО_Общий${city ? "_" + city : ""}_${month}.xlsx`.replace(/\s+/g, "_");
+        showLoader("Формирование общего отчёта АВО...");
+        try {
+          const res = await apiRequest({ action: "get_avo_full_export", userId: currentUserId, month: month });
+          if (res.status !== "success") {
+            hideLoader();
+            return alert("Ошибка выгрузки АВО: " + (res.message || "неизвестная ошибка"));
+          }
+          if (res.sheetExportUrl) fallbackExportUrl = res.sheetExportUrl;
+          aoa = [
+            [reportTitle],
+            [`Дата формирования: ${new Date().toLocaleDateString("ru-RU")}`],
+            [],
+            res.headers,
+            ...res.rows
+          ];
+        } catch (e) {
+          hideLoader();
+          return alert("Ошибка сети при выгрузке: " + e.message);
+        } finally {
+          hideLoader();
+        }
+      } else {
+        const rows = collectCurrentCalculatorReportRows();
+        aoa = [
+          [reportTitle],
+          [`Дата формирования: ${new Date().toLocaleDateString("ru-RU")}`],
+          [],
+          ["№", "Раздел", "Наименование", "Количество (шт.)"]
+        ];
+        let total = 0;
+        rows.forEach((r, idx) => {
+          total += r.qty;
+          aoa.push([idx + 1, r.sectionLabel, r.name, r.qty]);
+        });
+        aoa.push(["", "", "Итого:", total]);
+      }
+
       if (typeof XLSX === "undefined") {
-        if (currentOrgSheetUrl) {
-          const url = currentOrgSheetUrl.replace(/\/edit.*$/, "/export?format=xlsx");
-          if (tg && tg.openLink) tg.openLink(url); else window.open(url, "_blank");
+        if (fallbackExportUrl) {
+          if (tg && tg.openLink) tg.openLink(fallbackExportUrl); else window.open(fallbackExportUrl, "_blank");
+        } else {
+          alert("Библиотека Excel не загрузилась. Попробуйте обновить страницу.");
         }
         return;
       }
 
-      const orgName = ORG_STRUCTURES[currentOrg]?.name || currentOrg;
-      const month = document.getElementById("monthSelect").value || "Отчёт";
-      const city = (document.getElementById("reportCityInput")?.value || "").trim();
-      const reportTitle = getReportHeaderTitle();
-      const fileName = `Отчёт_${orgName}${city ? "_" + city : ""}_${month}.xlsx`.replace(/\s+/g, "_");
-      const rows = collectCurrentCalculatorReportRows();
-
-      const aoa = [
-        [reportTitle],
-        [`Дата формирования: ${new Date().toLocaleDateString("ru-RU")}`],
-        [],
-        ["№", "Раздел", "Наименование", "Количество (шт.)"]
-      ];
-      let total = 0;
-      rows.forEach((r, idx) => {
-        total += r.qty;
-        aoa.push([idx + 1, r.sectionLabel, r.name, r.qty]);
-      });
-      aoa.push(["", "", "Итого:", total]);
-
       const wb = XLSX.utils.book_new();
       const ws = XLSX.utils.aoa_to_sheet(aoa);
-      ws["!cols"] = [{ wch: 5 }, { wch: 24 }, { wch: 32 }, { wch: 18 }];
+      ws["!cols"] = isAdminAvoFull
+        ? [{ wch: 36 }, { wch: 12 }, { wch: 12 }, { wch: 12 }, { wch: 12 }, { wch: 14 }]
+        : [{ wch: 5 }, { wch: 24 }, { wch: 32 }, { wch: 18 }];
       XLSX.utils.book_append_sheet(wb, ws, orgName);
 
       const outBytes = XLSX.write(wb, { bookType: "xlsx", type: "array" });
       const blob = new Blob([outBytes], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
       const file = new File([blob], fileName, { type: blob.type });
 
+      // 1. Системное меню Поделиться файлом (Telegram / WhatsApp / MAX)
       if (navigator.canShare && navigator.canShare({ files: [file] })) {
         try {
           await navigator.share({ files: [file], title: reportTitle });
@@ -1775,6 +1812,7 @@
         }
       }
 
+      // 2. Прямое скачивание (для браузера / десктопа)
       try {
         const url = URL.createObjectURL(blob);
         const a = document.createElement("a");
@@ -1786,10 +1824,10 @@
         setTimeout(() => URL.revokeObjectURL(url), 5000);
       } catch (e) {}
 
-      if (currentOrgSheetUrl) {
-        const exportUrl = currentOrgSheetUrl.replace(/\/edit.*$/, "/export?format=xlsx");
-        if (confirm(`Файл «${fileName}» сформирован!\nЕсли телефон не начал загрузку автоматически, открыть скачивание через Google Таблицу?`)) {
-          if (tg && tg.openLink) tg.openLink(exportUrl); else window.open(exportUrl, "_blank");
+      // 3. В Telegram WebView загрузка blob часто блокируется — предлагаем скачать через системный браузер
+      if (fallbackExportUrl) {
+        if (confirm(`Файл «${fileName}» готов!\nВнутри Telegram прямое сохранение файлов может блокироваться — открыть скачивание Excel через системный браузер (чтобы переслать в Telegram / WhatsApp / MAX)?`)) {
+          if (tg && tg.openLink) tg.openLink(fallbackExportUrl); else window.open(fallbackExportUrl, "_blank");
         }
       }
     }
@@ -2091,18 +2129,45 @@
         const whBtn = (!isAdmin && !isWhOnly)
           ? `<button type="button" class="btn-perm-toggle ${u.canWarehouse ? 'btn-perm-on' : 'btn-perm-off'}" onclick="toggleUserWh('${u.id}', ${!u.canWarehouse}, this)">📦 Склад: ${u.canWarehouse ? 'ДА' : 'НЕТ'}</button>`
           : "";
+        const roleSwitchBtn = !isAdmin
+          ? `<button type="button" class="btn-perm-toggle" style="background:#eef2ff; color:#3730a3; border:1px solid #c7d2fe;" onclick="changeUserRole('${u.id}', '${isWhOnly ? 'installer' : 'warehouse'}', '${escapeAttr(u.name)}', this)">${isWhOnly ? '👤→Монтажник' : '🏢→Склад'}</button>`
+          : "";
         row.innerHTML = `
           <div class="user-item-info">
             <span class="user-item-name">${escapeHtml(u.name)}</span>
             <span class="user-item-sub">ID: ${u.id} • ${roleLabel}</span>
           </div>
           <div style="display: flex; align-items: center; gap: 4px; flex-wrap: wrap; justify-content: flex-end;">
+            ${roleSwitchBtn}
             ${whBtn}
             ${!isAdmin ? `<button type="button" class="btn-delete-user" onclick="deleteUser('${u.id}', '${escapeAttr(u.name)}', this)">🗑</button>` : ""}
           </div>
         `;
         container.appendChild(row);
       });
+    }
+
+    async function changeUserRole(targetId, newUserType, targetName, btn) {
+      const label = (newUserType === "warehouse") ? "Только Склад (АВО)" : "Монтажник (АВО + МБК + Траектория)";
+      if (!confirm(`Перевести «${targetName}» в роль «${label}»?`)) return;
+      if (btn) btn.disabled = true;
+      showLoader(`Смена роли для ${targetName}...`);
+      try {
+        const res = await apiRequest({
+          action: "change_user_role",
+          userId: currentUserId,
+          targetUserId: targetId,
+          userType: newUserType
+        });
+        alert(res.message);
+        if (res.status === "success" && res.settings?.users) {
+          renderUsersList(res.settings.users);
+        }
+      } catch (e) {
+        alert("Ошибка: " + e.message);
+      } finally {
+        hideLoader();
+      }
     }
 
     async function toggleUserWh(targetId, allow, btn) {
