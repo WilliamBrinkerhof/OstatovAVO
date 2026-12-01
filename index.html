@@ -969,6 +969,9 @@
           </select>
         </div>
 
+        <label for="reportCityInput">Шапка отчёта (город / филиал):</label>
+        <input type="text" id="reportCityInput" value="Екатеринбург" oninput="refreshReportPreview()" placeholder="Например: Екатеринбург" style="font-size: 13px; margin-bottom: 8px;">
+
         <button type="button" class="btn-small" style="margin-top: 0; margin-bottom: 10px; background: #16a34a; padding: 11px;" onclick="exportFilledOrgExcel()">
           📥 Выгрузить / переслать заполненный Excel (.xlsx)
         </button>
@@ -1892,6 +1895,13 @@
       }
     }
 
+    function getReportHeaderTitle() {
+      const orgName = ORG_STRUCTURES[currentOrg]?.name || currentOrg;
+      const month = document.getElementById("monthSelect").value || "Отчёт";
+      const city = (document.getElementById("reportCityInput")?.value || "").trim();
+      return city ? `Отчёт ${orgName} — ${city} — ${month}` : `Отчёт ${orgName} — ${month}`;
+    }
+
     async function exportFilledOrgExcel() {
       if (typeof XLSX === "undefined") {
         if (currentOrgSheetUrl) {
@@ -1903,44 +1913,61 @@
 
       const orgName = ORG_STRUCTURES[currentOrg]?.name || currentOrg;
       const month = document.getElementById("monthSelect").value || "Отчёт";
-      const fileName = `Остатки_${orgName}_${month}.xlsx`.replace(/\s+/g, "_");
+      const city = (document.getElementById("reportCityInput")?.value || "").trim();
+      const reportTitle = getReportHeaderTitle();
+      const fileName = `Отчёт_${orgName}${city ? "_" + city : ""}_${month}.xlsx`.replace(/\s+/g, "_");
       let wb;
 
       const tpl = uploadedExcelState[currentOrg];
       if (tpl && tpl.workbookBytes) {
-        // Заполняем точный исходный файл заказчика, который загрузил монтажник!
+        // Заполняем исходный файл заказчика и добавляем в шапку название отчёта
         wb = XLSX.read(tpl.workbookBytes, { type: "array" });
         const ws = wb.Sheets[tpl.sheetName];
         const rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: "" });
 
         let targetQtyCol = tpl.qtyCol;
         if (targetQtyCol === -1) {
-          // Если в файле (как в Траектории) не было колонки Остаток — добавляем её справа
           targetQtyCol = (rows[tpl.headerRowIdx] ? rows[tpl.headerRowIdx].length : 8);
-          const hAddr = XLSX.utils.encode_cell({ r: tpl.headerRowIdx, c: targetQtyCol });
-          ws[hAddr] = { t: "s", v: "Остаток" };
+          rows[tpl.headerRowIdx][targetQtyCol] = "Остаток";
         }
 
-        // Проставляем значения из currentOrgItems по порядку/номеру строки
-        const rowsRange = XLSX.utils.decode_range(ws["!ref"] || "A1:B2");
+        // Проставляем актуальные цифры из калькулятора
         let itemCursor = 0;
-        for (let r = tpl.headerRowIdx + 1; r <= rowsRange.e.r && itemCursor < currentOrgItems.length; r++) {
+        for (let r = tpl.headerRowIdx + 1; r < rows.length && itemCursor < currentOrgItems.length; r++) {
           const rawN = rows[r] ? String(rows[r][tpl.nameCol] || "").trim() : "";
           const rawS = (tpl.serialCol !== -1 && rows[r]) ? String(rows[r][tpl.serialCol] || "").trim() : "";
           if (!rawN && !rawS) continue;
           if (/^(итого|всего|сумма)/i.test(rawN)) continue;
 
-          const addr = XLSX.utils.encode_cell({ r: r, c: targetQtyCol });
-          ws[addr] = { t: "n", v: Number(currentOrgItems[itemCursor].qty) || 0 };
+          rows[r][targetQtyCol] = Number(currentOrgItems[itemCursor].qty) || 0;
           itemCursor++;
         }
-        if (targetQtyCol > rowsRange.e.c) {
-          rowsRange.e.c = targetQtyCol;
-          ws["!ref"] = XLSX.utils.encode_range(rowsRange);
+
+        if (tpl.headerRowIdx === 0) {
+          // Если шапка была прямо на 1-й строке (как в МБК.xlsx) — добавляем 2 строки шапки сверху
+          const padded = [
+            [reportTitle],
+            [`Дата: ${new Date().toLocaleDateString("ru-RU")}`],
+            ...rows
+          ];
+          const newWs = XLSX.utils.aoa_to_sheet(padded);
+          newWs["!cols"] = [{ wch: 44 }, { wch: 14 }, { wch: 24 }, { wch: 20 }];
+          wb.Sheets[tpl.sheetName] = newWs;
+        } else {
+          // Если сверху уже были пустые строки (как в Траектория.xlsx) — пишем заголовок в A1
+          const newWs = XLSX.utils.aoa_to_sheet(rows);
+          newWs["A1"] = { t: "s", v: reportTitle };
+          newWs["!cols"] = ws["!cols"] || [{ wch: 5 }, { wch: 20 }, { wch: 12 }, { wch: 12 }, { wch: 40 }];
+          wb.Sheets[tpl.sheetName] = newWs;
         }
       } else {
-        // Генерируем чистый Excel из текущей базы
-        const aoa = [["№", "Категория", "Наименование / Модель", "Серийный номер / IMEI", "Состояние", "Остаток", "Примечание"]];
+        // Генерируем чистый Excel из общей базы с шапкой
+        const aoa = [
+          [reportTitle],
+          [`Дата формирования: ${new Date().toLocaleDateString("ru-RU")}`],
+          [],
+          ["№", "Категория", "Наименование / Модель", "Серийный номер / IMEI", "Состояние", "Остаток", "Примечание"]
+        ];
         currentOrgItems.forEach((it, idx) => {
           aoa.push([idx + 1, it.category, it.model, it.serial, it.condition, Number(it.qty) || 0, it.note]);
         });
@@ -2184,7 +2211,7 @@
 
       const lines = [];
       if (comment) lines.push(comment, "");
-      lines.push(`📦 Остатки ${orgName} (${month}):`);
+      lines.push(`📦 ${getReportHeaderTitle()}:`);
 
       const groups = {};
       currentOrgItems.forEach(it => {
@@ -2305,33 +2332,33 @@
       },
       {
         title: "📦 Как переключиться на «Склад» (под собой и за Склад)",
-        tags: "склад под собой переключатель колонка аво",
+        tags: "склад под собой переключатель колонка аво мои остатки",
         body: "Если у вас включён доступ к Складу, прямо под выбором месяца появятся две кнопки: <b>«👤 Под собой»</b> и <b>«📦 За Склад»</b>.<br>• Выберите «Под собой», чтобы внести свои личные остатки.<br>• Переключите на «За Склад», чтобы ввести остатки по общему складу."
       },
       {
         title: "🚛 Как сдавать МБК и Траекторию через файл Excel (+ / –)",
-        tags: "мбк траектория excel эксель загрузить файл плюсик минусы сохранить выгрузить",
-        body: "1. Откройте вкладку <b>🚛 МБК</b> или <b>🛰 Траектория</b>.<br>2. Нажмите зелёную кнопку <b>«📎 Выбрать файл Excel»</b> и загрузите файл, который прислала организация.<br>3. Программа сразу превратит строки файла в удобный список с кнопками <b>+</b> и <b>–</b>.<br>4. Проставьте свои количества и нажмите <b>«💾 Сохранить остатки»</b>.<br>5. Внизу нажмите <b>«📥 Выгрузить заполненный Excel»</b> или отправьте текстом в Telegram / WhatsApp / MAX."
+        tags: "мбк траектория excel эксель загрузить файл плюсик минусы сохранить выгрузить общая база вадим саша",
+        body: "1. Откройте вкладку <b>🚛 МБК</b> или <b>🛰 Траектория</b>.<br>2. Список здесь <b>общий на всю организацию</b> (как Склад): всё, что внёс Саша, сразу видит Вадим и наоборот — можно спокойно дозаполнять в разные дни.<br>3. Если организация прислала файл — нажмите <b>«📎 Выбрать файл Excel»</b>: выберите <i>Заменить</i> или <i>Добавить</i>, и <i>Оставить цифры</i> или <i>Выставить везде 0</i>.<br>4. Проставьте количества кнопками <b>+</b> и <b>–</b> и нажмите <b>«💾 Сохранить остатки»</b>."
       },
       {
-        title: "🤖 Как вставить список текстом (или надиктовать)",
+        title: "📥 Как выгрузить готовый Excel и отправить отчёт (Telegram / WhatsApp / MAX)",
+        tags: "отправить отчет телеграм ватсап макс max почта excel эксель шапка город екатеринбург скопировать комментарий",
+        body: "Когда всё сохранено, пролистайте вниз к блоку <b>«📤 Отправить отчёт»</b>:<br>1. Проверьте поле <b>«Шапка отчёта»</b> (по умолчанию <i>Екатеринбург</i>) — оно автоматически попадёт в заголовок файла и имя Excel.<br>2. Нажмите зелёную кнопку <b>«📥 Выгрузить / переслать заполненный Excel»</b> — готовый файл с вашими цифрами можно сразу переслать в Telegram, WhatsApp, MAX или сохранить.<br>3. Для отправки текстом поправьте комментарий (например, <i>«Вот отчёт за ноябрь, проверяйте»</i>) и нажмите нужную кнопку: <b>Telegram</b>, <b>WhatsApp</b>, <b>MAX</b> или <b>Скопировать</b>."
+      },
+      {
+        title: "✨ Как добавить списком текстом, голосом или вручную",
         tags: "список вставить серийник imei номер блока голос диктовка текст вручную",
-        body: "Если файла Excel под рукой нет — нажмите кнопку <b>«✨ Текст / Вручную»</b>, вставьте список из заметок (или надиктуйте через 🎤 на клавиатуре) и нажмите <b>«🤖 Распознать и добавить»</b>."
+        body: "Если файла Excel нет — нажмите кнопку <b>«✨ Текст / Вручную»</b> справа вверху карточки, вставьте список из заметок (или надиктуйте через микрофон 🎤 на клавиатуре телефона) и нажмите <b>«🤖 Распознать и добавить»</b>. Одну позицию также можно занести по кнопке <b>«➕ Вручную»</b>."
       },
       {
-        title: "📤 Как отправить отчёт в Telegram, WhatsApp, MAX или на почту",
-        tags: "отправить отчет телеграм ватсап макс max почта скопировать комментарий",
-        body: "Когда список готов, пролистайте вниз к блоку <b>«📤 Отправить отчёт»</b>:<br>1. При желании поправьте комментарий в начале (например: <i>«Вот отчёт за ноябрь, проверяйте»</i>).<br>2. Выберите формат: с номерами блоков или только общее количество.<br>3. Нажмите <b>Telegram</b>, <b>WhatsApp</b>, <b>MAX / Другое</b> или <b>Скопировать</b> — и выберите нужный чат заказчика. (На почту можно отправить кнопкой ниже)."
+        title: "🔍 Как быстро найти оборудование или номер блока",
+        tags: "поиск найти модель серийник фильтр imei",
+        body: "Сразу под выбором месяца есть строка <b>«🔍 Быстрый поиск»</b>. Введите часть названия (например, <i>маяк</i> или <i>умка</i>) или последние 4 цифры серийника (например, <i>2844</i>) — список мгновенно отфильтруется. Чтобы сбросить фильтр, нажмите <b>✕</b>."
       },
       {
-        title: "🔍 Как быстро найти оборудование в длинном списке",
-        tags: "поиск найти модель серийник фильтр",
-        body: "Сразу под выбором месяца есть строка <b>«🔍 Быстрый поиск»</b>. Введите часть названия (например, <i>маяк</i> или <i>умка</i>) или последние 4 цифры серийника (например, <i>2844</i>) — список мгновенно отфильтруется. Чтобы сбросить поиск, нажмите <b>✕</b>."
-      },
-      {
-        title: "❓ Что делать при ошибке или если нужна помощь",
-        tags: "ошибка бу брак доступ админ",
-        body: "• Если в МБК/Траектории попалась б/у позиция — напишите в строке «б/у» или выберите «Б/У» при ручном добавлении.<br>• Если ошиблись при добавлении в МБК/Траектории — переключитесь на <b>«🔢 Пономерной список»</b> и нажмите <b>🗑</b> на нужной строке.<br>• Вся информация сразу сохраняется в общих таблицах, поэтому перезаполнять всё заново не нужно."
+        title: "❓ Что делать при ошибке, б/у или если нужно обнулить счётчик",
+        tags: "ошибка бу брак обнулить удалить строка помощь",
+        body: "• Если нужно заново прокликать все позиции — нажмите <b>«🔄 Обнулить на 0»</b> над списком.<br>• Чтобы убрать ненужную строчку, нажмите <b>🗑</b> в режиме <b>«🔢 Калькулятор (+ / –)»</b>.<br>• Позиции с количеством <b>0</b> остаются в калькуляторе, но в готовый текстовый отчёт и Свод попадают только ненулевые остатки."
       }
     ];
 
