@@ -933,10 +933,8 @@
       <!-- Накопленные остатки за выбранный месяц -->
       <div class="org-panel-card">
         <div class="org-panel-title">
-          <span>📋 Что уже набито (<span id="orgTotalCount">0 шт.</span>)</span>
-          <label style="display: flex; align-items: center; gap: 4px; font-size: 11px; text-transform: none; margin: 0; font-weight: 600;">
-            <input type="checkbox" id="orgShowAllChk" onchange="loadOrgItems()"> Все в орг.
-          </label>
+          <span>📋 Общие остатки (<span id="orgTotalCount">0 шт.</span>)</span>
+          <span style="font-size: 11px; color: var(--hint); font-weight: 600;">Общая таблица</span>
         </div>
 
         <div class="view-pills">
@@ -1575,8 +1573,6 @@
 
     async function loadOrgItems() {
       const month = document.getElementById("monthSelect").value;
-      const includeAllOrg = document.getElementById("orgShowAllChk").checked;
-      const requestedCol = (currentUser.role === "admin") ? document.getElementById("workerSelect").value : currentUser.name;
 
       showLoader(`Загрузка ${ORG_STRUCTURES[currentOrg]?.name || currentOrg} (${month})...`);
       try {
@@ -1584,9 +1580,7 @@
           action: "get_org_items",
           userId: currentUserId,
           org: currentOrg,
-          month: month,
-          requestedCol: requestedCol,
-          includeAllOrg: includeAllOrg
+          month: month
         });
         if (res.status === "success") {
           currentOrgItems = res.items || [];
@@ -1785,7 +1779,7 @@
           const condBadge = it.condition === "Б/У"
             ? `<span class="badge-cond-bu">Б/У</span>`
             : (it.condition === "Брак" ? `<span class="badge-cond-defect">Брак</span>` : "");
-          const canEdit = (currentUser.role === "admin") || (it.worker.toLowerCase() === currentUser.name.toLowerCase());
+          const canEdit = true; // Общая таблица: монтажники совместно ведут остатки организации
 
           const card = document.createElement("div");
           card.className = "org-item-card";
